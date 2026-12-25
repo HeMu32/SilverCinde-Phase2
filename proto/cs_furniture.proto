@@ -1,0 +1,81 @@
+// 家具模块协议号段：24300 ~ 24319
+syntax = "proto3";
+package msg;
+
+// ============================================================
+// 公共子结构
+// ============================================================
+
+// 附属家具（挂在一级家具上；自嵌套，sub_attached_list 即"附属的附属"）
+// 层级最多 3 级（一级 + 二级 + 三级）；每件一级家具能挂几件由附属坑位表决定
+// 槽位序号不下发，客户端按附属软槽位id 读附属坑位表（P_HomeDecorationContainerSlot.SlotIndex）得到
+message FurnitureAttachedInfo
+{
+    uint32 attached_id         = 1; // 附属软槽位id（附属坑位表，与房产硬槽位id 不同源）
+    uint32 furniture_id        = 2; // 附属家具配表ID；0=忽略该节点（连同它下面挂的子附属）
+    repeated FurnitureAttachedInfo sub_attached_list = 3; // 子附属家具（三级）
+}
+
+// 单个坑位的家具摆放信息
+message FurniturePlacementInfo
+{
+    uint32 position_id  = 1; // 硬槽位id（房产内槽位）
+    uint32 furniture_id = 2; // 摆放的家具配表ID；必须 > 0（本协议无清空语义，传 0 判非法请求）
+    repeated FurnitureAttachedInfo attached_list = 3; // 附属家具（可为空）；件数与类型由附属坑位表校验
+}
+
+// 单种家具的库存信息
+message FurnitureInventoryInfo
+{
+    uint32 furniture_id = 1; // 家具配表ID
+    uint32 count        = 2; // 总持有数量
+    uint32 used_count   = 3; // 已摆放数量
+}
+
+// ============================================================
+// 保存房屋家具摆放配置（增量替换）
+// ============================================================
+
+// @desc 请求保存房屋家具摆放配置（增量替换：只覆盖 placements 中出现的坑位，未出现的坑位保持原样）
+// @cmd CS_FURNITURE_SAVE_HOUSE_PLACEMENT_REQ
+message CS_Furniture_Save_House_Placement_Req
+{
+    uint64 house_id = 1; // 内景房产ID
+    repeated FurniturePlacementInfo placements = 2; // 本次要覆盖的坑位（按一级坑位ID定位，含其完整附属链）；未出现的坑位不变
+}
+
+// @desc 返回保存房屋家具摆放配置
+// @cmd SC_FURNITURE_SAVE_HOUSE_PLACEMENT_RSP
+message SC_Furniture_Save_House_Placement_Rsp
+{
+    int32  result   = 1; // 0=成功
+}
+
+// ============================================================
+// 家具库存更新通知
+// ============================================================
+
+// @desc 家具库存更新通知（玩家新获得家具后推送；全量快照，客户端整体替换本地库存）
+// @cmd SC_FURNITURE_INVENTORY_NTF
+message SC_Furniture_Inventory_Ntf
+{
+    repeated FurnitureInventoryInfo inventory = 1; // 玩家全部家具的库存；count / used_count 为该时刻的最新值
+}
+
+// ============================================================
+// 获取全部家具库存
+// ============================================================
+
+// @desc 请求获取全部家具库存（全量快照：每种家具的总持有量与已摆放数量）
+// @cmd CS_FURNITURE_GET_INVENTORY_REQ
+message CS_Furniture_Get_Inventory_Req
+{
+}
+
+// @desc 返回全部家具库存
+// @cmd SC_FURNITURE_GET_INVENTORY_RSP
+message SC_Furniture_Get_Inventory_Rsp
+{
+    int32  result   = 1; // 0=成功
+    repeated FurnitureInventoryInfo inventory = 2; // 玩家全部家具的库存；count / used_count 为该时刻的最新值
+}

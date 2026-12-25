@@ -1,0 +1,63 @@
+syntax = "proto3";
+package msg;
+option  go_package = "proto/GameMsg";
+
+// @desc 锁针信息
+message LockPinInfo // @gencstruct
+{
+    uint32 quality = 1;          // 品质（LockPinQuality_Enum）
+    uint32 count = 2;            // 当前数量
+    uint32 durability = 3;       // 当前耐久度
+    int64  pin_recover_time = 4; // 下次恢复1个锁针数量的时间戳（秒）
+    uint32 max_count = 5;        // 数量上限（含天赋加成）
+    uint32 max_durability = 6;   // 单根锁针最大耐久度（含天赋加成）
+}
+
+// @desc 开锁数据
+message LockPickingInfo // @gencstruct
+{
+    uint32 level = 1;         // 开锁等级
+    uint32 exp = 2;           // 当前级内经验
+    LockPinInfo pin_info = 3; // 锁针信息
+}
+
+// @desc 查询开锁数据请求
+// @cmd CS_LOCK_PICKING_DATA_REQ
+message CS_LockPicking_Data_Req
+{
+}
+
+// @desc 查询开锁数据响应
+// @cmd SC_LOCK_PICKING_DATA_RSP
+message SC_LockPicking_Data_Rsp
+{
+    int32          result = 1; // 0=成功
+    LockPickingInfo info  = 2; // 全量数据
+}
+
+// @desc 开锁行为请求
+// @cmd CS_LOCK_PICKING_ACTION_REQ
+message CS_LockPicking_Action_Req
+{
+    uint32 lock_instance_id   = 1; // P_LockInstanceTable.ID，0=无宿主（纯练习）
+    uint32 durability_consume = 2; // 本次消耗耐久（前端上报，Free难度填0）
+    bool   is_success         = 3; // 前端小游戏结果：true=成功 false=失败
+}
+
+// @desc 开锁行为响应
+// @cmd SC_LOCK_PICKING_ACTION_RSP
+message SC_LockPicking_Action_Rsp
+{
+    int32           result     = 1; // 错误码（0=成功，见 ENM_TEXT_LOCK_PICKING_*）
+    bool            is_success = 2; // 透传客户端上报的小游戏结果；校验失败时（result != 0）强制为 false
+    LockPickingInfo info       = 3; // 当前完整数据（始终填充）
+    bool            no_consume = 4; // 本次触发了 PinBreakNoConsume 天赋，锁针未消耗
+}
+
+// @desc 开锁数据变化通知（升级/锁针恢复等服务端主动推送）
+// @cmd SC_LOCK_PICKING_UPDATE_NTF
+message SC_LockPicking_Update_Ntf
+{
+    LockPickingInfo info = 1; // 变化后的完整数据
+}
+

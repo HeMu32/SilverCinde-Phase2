@@ -1,0 +1,150 @@
+syntax = "proto3";
+
+package msg;
+
+// 聊天消息类型
+enum EnmChatMsgType {
+    ENM_CHAT_MSG_TYPE_INVALID = 0;
+    ENM_CHAT_MSG_TYPE_TEXT    = 1;   // 文本
+    ENM_CHAT_MSG_TYPE_EMOJI   = 2;   // 表情
+}
+
+// 禁言信息
+message ChatMuteInfo {
+    uint32 reason   = 1;   // EnmChatMuteReason(comm_macro.proto)
+    int64  end_time = 2;   // 解除时间(秒级 Unix 时间戳);-1 = 永久禁言
+}
+
+// 会话摘要(列表项)
+message ChatConvBrief {
+    uint64 peer_role_id  = 1;
+    uint64 last_recv_seq = 2;
+    uint64 last_read_seq = 3;
+    uint32 last_msg_time = 4;
+}
+
+// 单条聊天消息(对客户端;不含 channel_id)
+message ChatMsg {
+    uint64 seq              = 1;
+    uint64 sender_role_id   = 2;
+    uint64 receiver_role_id = 3;
+    uint32 msg_type         = 4;   // EnmChatMsgType
+    string content          = 5;
+    uint32 emoji_id         = 6;
+    uint32 send_time        = 7;
+}
+
+// @desc 拉会话列表请求
+// @cmd CS_CHAT_GET_CONV_LIST
+message CS_Chat_Get_Conv_List {}
+
+// @desc 拉会话列表响应
+// @cmd SC_CHAT_GET_CONV_LIST
+message SC_Chat_Get_Conv_List {
+    repeated ChatConvBrief convs = 1;
+}
+
+// @desc 建会话请求
+// @cmd CS_CHAT_CREATE_CONV
+message CS_Chat_Create_Conv {
+    uint64 peer_role_id = 1;
+}
+
+// @desc 建会话响应
+// @cmd SC_CHAT_CREATE_CONV
+message SC_Chat_Create_Conv {
+    int32         result = 1;
+    ChatConvBrief conv   = 2;
+}
+
+// @desc 删会话请求
+// @cmd CS_CHAT_DEL_CONV
+message CS_Chat_Del_Conv {
+    uint64 peer_role_id = 1;
+}
+
+// @desc 删会话响应
+// @cmd SC_CHAT_DEL_CONV
+message SC_Chat_Del_Conv {
+    int32  result       = 1;
+    uint64 peer_role_id = 2;
+}
+
+// @desc 会话被删通知
+// @cmd SC_CHAT_DEL_CONV_NTF
+message SC_Chat_Del_Conv_Ntf {
+    uint64 peer_role_id = 1;
+}
+
+// @desc 拉历史消息请求
+// @cmd CS_CHAT_GET_MSG_LIST
+message CS_Chat_Get_Msg_List {
+    uint64 peer_role_id = 1;
+    uint64 from_seq     = 2;   // 0=首屏最新;>0=上翻(拉 from_seq 之前)
+    uint32 count        = 3;
+}
+
+// @desc 拉历史消息响应
+// @cmd SC_CHAT_GET_MSG_LIST
+message SC_Chat_Get_Msg_List {
+    int32           result       = 1;
+    uint64          peer_role_id = 2;
+    repeated ChatMsg msgs        = 3;   // seq 升序
+    bool            has_more     = 4;
+}
+
+// @desc 发消息请求
+// @cmd CS_CHAT_SEND_MSG
+message CS_Chat_Send_Msg {
+    uint64 peer_role_id = 1;
+    uint32 msg_type     = 2;
+    string content      = 3;
+    uint32 emoji_id     = 4;
+}
+
+// @desc 发消息响应
+// @cmd SC_CHAT_SEND_MSG
+message SC_Chat_Send_Msg {
+    // EnmTextCode,按服务端校验顺序:
+    //   ENM_TEXT_OK                                 = 0     发送成功,msg 有效
+    //   ENM_TEXT_SYSTEM_DISABLED_BY_ADMIN           = 2209  私聊功能被运营禁用
+    //   ENM_TEXT_CHAT_TARGET_INVALID                = 6430  目标 roleId 非法(0 / 自己)
+    //   ENM_TEXT_CHAT_MSG_TYPE_INVALID              = 6435  消息类型非法
+    //   ENM_TEXT_CHAT_CONTENT_INVALID               = 6436  文本超长 / 非法 UTF-8
+    //   ENM_TEXT_CHAT_MUTED                         = 6434  被后台禁言,mute_info 有效
+    //   ENM_TEXT_CHAT_IN_MY_BLACKLIST               = 6432  对方在我的黑名单中
+    //   ENM_TEXT_CHAT_NOT_FRIEND                    = 6431  非好友
+    //   ENM_TEXT_CHAT_SELF_PS_CROSS_PLAY_RESTRICTED = 6448  我开启了 PS 跨平台限制
+    //   ENM_TEXT_CHAT_PS_CROSS_PLAY_RESTRICTED      = 6441  对方开启了 PS 跨平台限制
+    //   ENM_TEXT_CHAT_PS_COMMUNICATION_RESTRICTED   = 6442  我的交流功能被 PS 平台限制
+    //   ENM_TEXT_SDK_SOCIAL_RESTRICTED              = 6650  我的社交功能被 SDK 限制
+    //   ENM_TEXT_CHAT_PEER_REFUSE_CHAT              = 6446  聊天功能被关闭(自己或对方)
+    //   ENM_TEXT_CHAT_DIRTY_WORD                    = 6437  命中屏蔽词
+    //   ENM_TEXT_CHAT_MSGSVR_UNREACHABLE            = 6438  msgsvr 不可达,未发出,可重试
+    //   ENM_TEXT_CHAT_SEND_FAILED                   = 6439  落库失败,未发出,可重试
+    // 非 0 时 msg 为空。
+    int32        result       = 1;
+    uint64       peer_role_id = 2;
+    ChatMsg      msg          = 3;
+    ChatMuteInfo mute_info    = 4;   // 仅 result = ENM_TEXT_CHAT_MUTED 时有效
+}
+
+// @desc 新消息通知
+// @cmd SC_CHAT_MSG_NTF
+message SC_Chat_Msg_Ntf {
+    ChatMsg msg = 1;
+}
+
+// @desc 清未读请求
+// @cmd CS_CHAT_CLEAR_UNREAD
+message CS_Chat_Clear_Unread {
+    uint64 peer_role_id = 1;
+}
+
+// @desc 清未读响应
+// @cmd SC_CHAT_CLEAR_UNREAD
+message SC_Chat_Clear_Unread {
+    int32  result        = 1;
+    uint64 peer_role_id  = 2;
+    uint64 last_read_seq = 3;
+}

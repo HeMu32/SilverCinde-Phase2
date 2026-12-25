@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+message SpMonsterFightAttributeRow {
+  uint32 attribute_id = 1;
+  int32 monster_id = 2;
+  int32 attribute_growth_id = 3;
+  int32 max_hp = 4;
+  int32 atk = 5;
+  int32 def = 6;
+  int32 def_element_damage_res = 7;
+  int32 def_tenacity = 8;
+  int32 max_stun = 9;
+  int32 atk_slash_spec = 10;
+  int32 atk_strike_spec = 11;
+  int32 atk_pierce_spec = 12;
+  int32 atk_fire_spec = 13;
+  int32 atk_ice_spec = 14;
+  int32 atk_thunder_spec = 15;
+  int32 atk_gravity_spec = 16;
+  int32 atk_radiation_spec = 17;
+  int32 atk_burst_spec = 18;
+  int32 def_blood_element_silver = 20;
+  int32 def_blood_element_black_iron = 21;
+  int32 def_blood_element_fire = 22;
+  int32 def_blood_element_ice = 23;
+  int32 def_blood_element_thunder = 24;
+  int32 def_blood_element_gravity = 25;
+  int32 def_blood_element_radiation = 26;
+  int32 stagger_max = 27;
+  int32 stagger_recovery_delay = 28;
+  int32 stagger_recovery_rate = 29;
+  int32 stagger_protection_time = 30;
+  int32 stagger_trigger_count = 31;
+  int32 counterattack_max = 32;
+  int32 counterattack_recovery_delay = 33;
+  int32 counterattack_recovery_rate = 34;
+  int32 counterattack_protection_time = 35;
+  int32 counterattack_multiplier = 36;
+  int32 def_abn_elem_threshold = 37;
+  int32 atk_pursue_scale_damage = 38;
+  int32 def_pursue_scale_damage_sub = 39;
+  int32 atk_pursue_damage = 40;
+  int32 def_pursue_damage_sub = 41;
+}

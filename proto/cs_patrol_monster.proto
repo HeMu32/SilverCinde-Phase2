@@ -1,0 +1,57 @@
+syntax = "proto3";
+package msg;
+
+import "comm_data.proto";
+
+// @desc 怪物产生途径
+enum EnmMonsterFromType
+{
+    EMONSTER_FROM_INVALID = 0; // 无效
+    EMONSTER_FROM_TABLE = 1; //策划配置分布表
+    EMONSTER_FROM_TASK = 2; //任务产生
+};
+
+// @desc 请求巡逻怪数据
+// @cmd CS_PATROL_MONSTER_REQ
+message CS_Patrol_Monster_Req
+{
+}
+
+// @desc 返回巡逻怪数据
+// @cmd SC_PATROL_MONSTER_RES
+message SC_Patrol_Monster_Res
+{
+    int32 result = 1;
+    repeated uint32 cd_monsters = 2; // 冷却中的怪物ID列表
+}
+
+// @desc 巡逻怪数据变化通知
+// @cmd SC_PATROL_MONSTER_NTF
+message SC_Patrol_Monster_Ntf
+{
+    uint32 monster_id = 1;
+    bool cd_is_ok = 2; // 是否冷却完毕
+}
+
+// @desc 单个巡逻怪坐标与旋转
+message MonsterPos
+{
+    int64 id = 1;       // 巡逻怪 cluster ID
+    Vector3Int pos = 2; // 坐标，定点整型：原值 ×100（scale=100），客户端 /100 还原
+    Vector3Int rot = 3; // 旋转，定点整型：原值 ×100（scale=100），x/y/z 对应 FRotator 的 x/y/z
+}
+
+// @desc 按 BlockID 请求巡逻怪坐标配置
+// @cmd CS_PATROL_MONSTER_POS_REQ
+message CS_Patrol_Monster_Pos_Req
+{
+    repeated int64 block_list = 1; // 请求的 BlockID 列表；必带，为空则返回空结果
+}
+
+// @desc 返回巡逻怪坐标配置
+// @cmd SC_PATROL_MONSTER_POS_RES
+message SC_Patrol_Monster_Pos_Res
+{
+    int32 result = 1;
+    repeated MonsterPos monsters = 2; // 命中 BlockID 的巡逻怪坐标
+}

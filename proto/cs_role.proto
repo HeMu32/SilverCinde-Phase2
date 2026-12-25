@@ -1,0 +1,166 @@
+syntax = "proto3";
+package msg;
+
+import "comm_data.proto";
+import "comm_macro.proto";
+
+message GMDocItem
+{
+    bytes CMD = 1;
+    bytes DESC = 2;
+    bytes PARAM = 3;
+    bytes EXAMPLE = 4;
+}
+
+message GMDocItemS
+{
+    repeated GMDocItem items = 1;
+}
+
+// @desc 客户端时间上报请求
+// @cmd CS_REPORT_TIME
+message CS_Report_Time
+{
+    uint64 timestamp = 1;
+}
+
+// @desc 客户端时间上报响应
+// @cmd SC_REPORT_TIME
+message SC_Report_Time
+{
+    int32  result = 1;
+    uint64 timestamp = 2;
+}
+
+// @desc 客户端查询时间请求
+// @cmd CS_QUERY_TIME
+message CS_Query_Time
+{
+}
+
+// @desc 客户端查询时间响应
+// @cmd SC_QUERY_TIME
+message SC_Query_Time
+{
+    int32  result = 1;
+    uint64 timestamp = 2;
+}
+
+// @desc 玩家等级数据变化
+// @cmd  SC_PLAYER_LEVEL_DATA_NTF
+message SC_Player_Level_Data_Ntf
+{
+    PlayerLevelData update_list = 1; // 增加或者更新的
+    uint32 result = 2;
+    PlayerLevelData before_list = 3; // 变更前的等级数据
+}
+
+// @desc 玩家改变世界等级
+// @cmd  CS_CHANGE_WORLD_LEVEL
+message CS_Change_World_Level
+{
+    uint32 world_level = 1; // 要改变的世界等级
+}
+
+// @desc 返回玩家改变世界等级
+// @cmd  SC_CHANGE_WORLD_LEVEL
+message SC_Change_World_Level
+{
+    uint32 result = 1;
+    uint32 world_level = 2; // 当前世界等级
+}
+
+
+// @desc 玩家基础数据变更推送
+// @cmd  SC_PLAYER_ATTR_UPDATE_NTF
+message SC_PlayerAttr_Update_Ntf
+{
+    repeated PlayerAttr update_attrs = 1;   // 本次更新的内容
+}
+
+// @desc 检测文本是否合规
+// @cmd CS_CHECK_TEXT
+message CS_Check_Text
+{
+    FenceEventType event_type = 1;
+    bytes text = 2;
+}
+
+// @desc 检测文本是否合规
+// @cmd SC_CHECK_TEXT
+message SC_Check_Text
+{
+    // 0 = 合规；ENM_TEXT_CHECK_TEXT_ILLEGAL = 检测判定不合规；ENM_TEXT_TEXT_CHECK_TIMEOUT = 检测没拿到判定（超时 /
+    // 服务不可用，可重试）；ENM_TEXT_CHECK_EVENT_TYPE_NOT_EXIST = event_type 非法
+    int32 result = 1;
+    FenceEventType event_type = 2;
+    bytes text = 3;
+}
+
+// @desc 创角设定性别
+// @cmd CS_INIT_ROLE_GENDER_AND_NAME
+message CS_Init_Role_Gender_And_Name
+{
+    EnmGender gender = 1;
+    bytes role_name = 2;
+    bytes second_role_name = 3; // 第二个角色(女主弟弟)的名字
+    // 客户端包体当前的语言设置，取值为 S_RoleDefaultNameTable.ID（必填）。名字敏感词检测没拿到判定时，
+    // 服务端按它选取默认名；不在配表中（含未填 = 0）时创角被拒（ENM_TEXT_INIT_NAME_LANGUAGE_INVALID）。
+    uint32 language_id = 4;
+}
+
+// @desc 创角设定性别
+// @cmd SC_INIT_ROLE_GENDER_AND_NAME
+message SC_Init_Role_Gender_And_Name
+{
+    EnmGender gender = 1;
+    int32 gender_result = 2;
+    bytes role_name = 3;
+    int32 role_name_result = 4;
+    bytes second_role_name = 5;
+    int32 second_role_name_result = 6;
+    int32 name_code = 7; // 起名成功时分配到的数字识别码（与 role_name 组成 tag）
+    // 下次允许改名的绝对时间戳（秒）；0 = 当前可改名。创角不进入改名冷却，所有路径（含成功）都填
+    // 该玩家当前权威值，新角色起名成功时为 0。口径与 RoleBaseInfo.next_rename_time（字段 14）、
+    // SC_Rename_Role.next_rename_time（字段 4）一致，三处同走 PlayerBaseData::GetNextRenameTime() 唯一计算入口。
+    // role_name_result / second_role_name_result 为 ENM_TEXT_TEXT_CHECK_TIMEOUT_USE_DEFAULT 时表示该名字的
+    // 敏感词检测没拿到判定、已改用默认名，创角仍是成功的（回显的是实际落库的默认名）。
+    int64 next_rename_time = 8;
+}
+
+// @desc 改名请求
+// @cmd CS_RENAME_ROLE
+message CS_Rename_Role
+{
+    bytes new_name = 1; // 新昵称（仅作用于 role_name，不含 second_role_name）
+}
+
+// @desc 改名响应
+// @cmd SC_RENAME_ROLE
+message SC_Rename_Role
+{
+    int32  result           = 1; // ENM_TEXT_*，0 = 成功
+    bytes  new_name          = 2; // 回显新昵称
+    int32  name_code         = 3; // 成功时分配到的新码，失败为 0
+    // BREAKING：字段号 4 原为 uint32 cooldown_remain（冷却剩余秒数），改为下次允许改名的绝对时间戳（秒）。
+    // 语义与类型均变更，需与客户端同版本上线。改名成功与冷却失败均填此时间戳。
+    int64  next_rename_time  = 4;
+}
+
+// @desc 修改副名请求（second_role_name，第二个主角的名字）
+// @cmd CS_RENAME_SECOND_ROLE
+message CS_Rename_Second_Role
+{
+    bytes new_name = 1; // 新副名
+}
+
+// @desc 修改副名响应
+// @cmd SC_RENAME_SECOND_ROLE
+message SC_Rename_Second_Role
+{
+    int32 result                  = 1; // ENM_TEXT_*，0 = 成功
+    bytes new_name                = 2; // 回显请求的新副名
+    // 下次允许修改副名的绝对时间戳（秒）；0 = 当前可改。副名冷却与主名冷却相互独立，
+    // 口径与 RoleBaseInfo.next_second_rename_time（字段 15）一致，同走 PlayerBaseData::GetNextSecondRenameTime()。
+    int64 next_second_rename_time = 3;
+}

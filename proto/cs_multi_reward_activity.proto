@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package msg;
+
+// 说明：本文件只下发**服务端状态**（剩余次数）。限次类型 / 限次总数 / 因子均为配置表数据，
+// 客户端据 activity_id 直接查 P_MultiRewardActivityTable（ID 即活动ID）取 CountType / Count / Factor，
+// 服务端不重复下发（与 cs_challenge_stage_activity.proto 同口径）。
+
+// @desc 多倍奖励活动次数数据请求
+// @cmd CS_MULTI_REWARD_ACTIVITY_DATA_REQ
+message CS_MultiRewardActivity_Data_Req
+{
+    uint32 activity_id = 1; // 活动id
+}
+
+// @desc 多倍奖励活动次数数据返回
+// @cmd SC_MULTI_REWARD_ACTIVITY_DATA_RSP
+message SC_MultiRewardActivity_Data_Rsp
+{
+    int32 result = 1;        // 返回结果
+    uint32 activity_id = 2;  // 活动id
+    uint32 remain_count = 3; // 剩余次数 = max(0, P_MultiRewardActivityTable.Count - 已用)
+}
+
+// @desc 多倍奖励活动剩余次数变更通知（消费或限次刷新导致剩余次数变化时下发）
+// @cmd SC_MULTI_REWARD_ACTIVITY_COUNT_NTF
+message SC_MultiRewardActivity_Count_Ntf
+{
+    uint32 activity_id = 1;  // 活动id
+    uint32 remain_count = 2; // 变更后的剩余次数
+}

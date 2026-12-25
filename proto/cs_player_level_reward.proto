@@ -1,0 +1,32 @@
+syntax = "proto3";
+package msg;
+
+import "comm_data.proto";
+
+// @desc 请求玩家等级奖励数据
+// @cmd CS_PLAYER_LEVEL_REWARD_DATA_REQ
+message CS_Player_Level_Reward_Data_Req
+{
+}
+
+// @desc 返回玩家等级奖励数据
+// @cmd SC_PLAYER_LEVEL_REWARD_DATA_RSP
+message SC_Player_Level_Reward_Data_Rsp
+{
+    int32 result = 1;                          // 0 表示成功
+    repeated PlayerLevelRewardNode nodes = 2;  // 全部等级奖励节点及派生状态
+}
+
+// @desc 一键领取玩家等级奖励
+// @cmd CS_PLAYER_LEVEL_REWARD_CLAIM_REQ
+message CS_Player_Level_Reward_Claim_Req
+{
+}
+
+// @desc 一键领取玩家等级奖励响应
+// @cmd SC_PLAYER_LEVEL_REWARD_CLAIM_RSP
+message SC_Player_Level_Reward_Claim_Rsp
+{
+    int32 result = 1;                       // 0 表示成功，未解锁返回 ENM_TEXT_NOT_UNLOCK
+    repeated uint32 claimed_levels = 2;   // 本次成功领取的节点 team_level 列表
+}

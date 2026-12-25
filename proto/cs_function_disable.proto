@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package msg;
+
+// 运营功能禁用的客户端协议，规则见 src/component/function_disable/function_disable_spec.md。
+//
+// 下发规则（客户端只据此关闭页签，不要自行推导）：
+//   1. 列表只含「整个系统禁用」的 SystemID，即该系统存在 sub_ids 为空的条目。
+//   2. 只禁用了子项、没有整体禁用的系统不下发：页签保持开放，细粒度限制由服务端处理。
+//   3. 整体禁用与子项并存时下发该 SystemID（整体禁用优先）；子项只保留在服务端。
+//   4. 每次都是全量列表，客户端整体替换本地数据；空列表表示没有系统被禁用。
+//   5. 列表内容没变化时（例如只改了子项）不会推送 NTF。
+
+// @desc 获取服务器禁用的系统列表请求
+// @cmd CS_DISABLE_FUNCTION_LIST
+message CS_DisableFunctionList
+{
+}
+
+// @desc 获取服务器禁用的系统列表响应
+// @cmd SC_DISABLE_FUNCTION_LIST
+message SC_DisableFunctionList
+{
+    int32 result = 1; // 0=成功，其他值表示错误
+    repeated uint32 system_id_list = 2; // 当前服务器禁用的 SystemID 列表，全量数据；空列表表示无系统被服务器禁用 @len{ msg::MAX_FUNCTION_DISABLE_SYSTEM_LEN }
+}
+
+// @desc 服务器禁用的系统列表更新通知
+// @cmd SC_DISABLE_FUNCTION_LIST_UPDATE_NTF
+message SC_DisableFunctionList_Update_Ntf
+{
+    repeated uint32 system_id_list = 1; // 当前服务器禁用的 SystemID 列表，全量数据；空列表表示清除服务器禁用 @len{ msg::MAX_FUNCTION_DISABLE_SYSTEM_LEN }
+}

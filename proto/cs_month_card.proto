@@ -1,0 +1,55 @@
+syntax = "proto3";
+package msg;
+
+import "comm_data.proto";
+
+// @desc 单张月卡数据（下发客户端）
+message CSMonthCardElem // @gencstruct
+{
+    uint32 card_id        = 1; // 月卡ID
+    uint64 expire_time    = 2; // 过期时间戳（秒）
+    bool system_disable   = 3; // 该月卡购买被运营关闭；服务端只拦「购买」，已持卡的到期权益照常
+}
+
+// @desc 查询月卡数据
+// @cmd CS_MONTH_CARD_QUERY
+message CS_Month_Card_Query
+{
+}
+
+// @desc 返回月卡数据
+// @cmd SC_MONTH_CARD_QUERY
+message SC_Month_Card_Query
+{
+    int32                  result = 1;
+    repeated CSMonthCardElem cards  = 2; // @len{ msg::MAX_MONTH_CARD_NUM }
+}
+
+// @desc 月卡购买成功通知
+// @cmd SC_MONTH_CARD_DELIVER_NTF
+message SC_Month_Card_Deliver_Ntf
+{
+    CSMonthCardElem card = 1; // 购买/续期后的月卡数据
+}
+
+// @desc 月卡每日奖励发放通知
+// @cmd SC_MONTH_CARD_DAILY_REWARD_NTF
+message SC_Month_Card_Daily_Reward_Ntf
+{
+    uint32            card_id = 1; // 月卡ID
+    repeated ItemIdCount rewards = 2; // 发放的道具列表
+}
+
+// @desc 单张月卡购买禁用状态
+message CSMonthCardBuyDisableElem
+{
+    uint32 card_id        = 1; // 月卡ID
+    bool system_disable   = 2; // 该月卡购买是否被运营关闭
+}
+
+// @desc 月卡禁用状态变更通知（禁用、解禁均下发）
+// @cmd SC_MONTH_CARD_DISABLE_NTF
+message SC_Month_Card_Disable_Ntf
+{
+    repeated CSMonthCardBuyDisableElem cards = 1; // 本次变更的月卡购买禁用状态
+}

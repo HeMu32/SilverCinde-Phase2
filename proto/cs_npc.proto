@@ -1,0 +1,42 @@
+syntax = "proto3";
+package msg;
+
+import "comm_data.proto";
+
+// @desc 单个功能 NPC 坐标与旋转
+message NpcPos
+{
+    uint64 id = 1;       // 功能 NPC ID
+    Vector3Int pos = 2; // 坐标，定点整型：原值 ×100（scale=100），客户端 /100 还原
+    Vector3Int rot = 3; // 旋转，定点整型：原值 ×100（scale=100），x/y/z 对应 FRotator 的 x/y/z
+}
+
+// @desc 按 MapID 请求功能 NPC 坐标与旋转配置
+// @cmd CS_NPC_POS_REQ
+message CS_Npc_Pos_Req
+{
+    repeated uint64 map_ids = 1; // 请求的 MapID 列表；数量上限 2000
+}
+
+// @desc 返回功能 NPC 坐标与旋转配置
+// @cmd SC_NPC_POS_RES
+message SC_Npc_Pos_Res
+{
+    int32 result = 1;
+    repeated NpcPos npcs = 2; // 命中 MapID 的功能 NPC 坐标与旋转
+}
+
+// @desc 按 NPC ID 请求功能 NPC 坐标与旋转配置
+// @cmd CS_NPC_POS_BY_ID_REQ
+message CS_Npc_Pos_By_Id_Req
+{
+    repeated uint64 npc_ids = 1; // 请求的功能 NPC ID 列表；数量上限 200
+}
+
+// @desc 返回按 ID 查询的功能 NPC 坐标与旋转配置
+// @cmd SC_NPC_POS_BY_ID_RES
+message SC_Npc_Pos_By_Id_Res
+{
+    int32 result = 1;
+    repeated NpcPos npcs = 2; // 命中 ID 的功能 NPC 坐标与旋转
+}

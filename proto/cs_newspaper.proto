@@ -1,0 +1,63 @@
+// DRAFT ONLY — 临时报刊协议草案，供客户端与服务端评审，不是正式协议。
+// 所有字段编号仅为本草案内的 protobuf tag；命令名和 cmd_id 均待服务端定稿。
+// 正式接入前由服务端确认消息名、字段、错误码、命令号和历史保留策略。
+syntax = "proto3";
+
+package msg;
+
+// 配置归属：服务端从 Public P_Newspaper_Message 读取讯息 ID 及 TaskFinish/TaskStepFinish 触发条件。
+// P_Newspaper_Message.ID 与 Client C_Newspaper_Message.ID 对应；客户端通过 C 表解析标题、正文、图片和 TAG。
+// 周期参数来自 Public P_Newspaper_Const：RefreshDuration 单位为天，StartDate 格式为 yyyy-mm-dd hh:mm:ss。
+// 每期四个版位固定，历史不保存内容版本或内容快照，只保存按固定版位顺序排列的讯息 ID。
+// 发刊反馈由客户端抽取，上传 C_Newspaper_PublishFeedback.ID；服务器存档所选配置 ID 并原样返回。
+
+message NewspaperIssueArchive
+{
+    repeated uint32 message_ids = 1;          // 恰好 4 个，固定顺序：主版、子版1、子版2、子版3
+    repeated uint32 feedback_config_ids = 2; // 恰好 4 个 C_Newspaper_PublishFeedback.ID，按固定图片/上传顺序
+    uint32 period_id = 3; // 发刊周期 ID
+}
+
+// @desc 请求报刊全量数据
+// @cmd CS_NEWSPAPER_ALL_REQ
+message CS_Newspaper_All_Req
+{
+}
+
+// @desc 报刊全量数据响应
+// @cmd SC_NEWSPAPER_ALL_RSP
+message SC_Newspaper_All_Rsp
+{
+    int32 result = 1; // 通用结果码；具体错误码由服务端确认
+    uint32 period_id = 2; // 当前发刊周期 ID
+    repeated uint32 available_message_ids = 3; // 已下发且尚未用于发刊的讯息 ID
+	repeated NewspaperIssueArchive news_history = 4;//已经发布的报纸历史记录
+    uint32 start_time = 5; // 刊登起始时间戳（秒），即 P_Newspaper_Const.StartDate，期号 = (now - start_time) / RefreshDuration + 1；0=未配置/功能未开放
+}
+
+// @desc 新讯息获得通知
+// @cmd SC_NEWSPAPER_MESSAGE_ADD_NTF
+message SC_Newspaper_Message_Add_Ntf
+{
+    uint32 message_id = 1; // 服务端新下发的讯息 ID
+}
+
+// @desc 请求发行报刊
+// 服务端以 StartDate + RefreshDuration（单位：天）计算当前周期并使用权威服务器时间校验。
+// 校验讯息 ID 已下发、尚未使用，且 message_ids 恰好 4 个并互不重复；SlotCount 当前固定为 4。
+// feedback_config_ids 由客户端按权重抽取并按固定图片顺序上传，服务器存档配置 ID，不重新抽取。
+// 本期已发则拒绝（返回非 0 错误码），不重复消耗讯息或发放奖励；客户端据此重新拉取全量状态。
+// @cmd CS_NEWSPAPER_PUBLISH_REQ
+message CS_Newspaper_Publish_Req
+{
+    repeated uint32 message_ids = 1;       // 恰好 4 个，固定顺序：主版、子版1、子版2、子版3
+    repeated uint32 feedback_config_ids = 2; // 恰好 4 个，按客户端固定图片/上传顺序
+}
+
+// @desc 发行报刊响应
+// @cmd SC_NEWSPAPER_PUBLISH_RSP
+message SC_Newspaper_Publish_Rsp
+{
+    int32 result = 1; // 通用结果码；具体错误码由服务端确认
+    NewspaperIssueArchive issue = 2; // 成功时返回服务端已存档的 ID 列表
+}

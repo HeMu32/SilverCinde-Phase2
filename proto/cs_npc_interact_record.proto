@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package msg;
+import "comm_macro.proto";
+
+// NPC 交互记录（EnmNpcInteractRecordState 定义在 comm_macro.proto，双端与 DB 共用）
+
+// 单个 NPC 的交互记录，用于全量同步、状态上报和单条响应
+message NpcInteractRecordData {
+    uint64 npc_id = 1; // NPC ID，对应 P_NPCInteractGossipTable.ID
+    EnmNpcInteractRecordState interact_state = 2; // NPC 当前交互记录状态
+}
+
+// 登录或重连时，请求该玩家已经处理过的 NPC 列表
+// @cmd CS_NPC_INTERACT_RECORD_GET_DATA
+message CS_NpcInteractRecord_Get_Data {
+}
+
+// 返回服务器已确认处理过的 NPC ID 全量
+// @cmd SC_NPC_INTERACT_RECORD_GET_DATA
+message SC_NpcInteractRecord_Get_Data {
+    int32 result = 1; // 0=成功，其他值表示失败
+    repeated NpcInteractRecordData records = 2; // NPC 交互记录全量 @len{ msg::MAX_NPC_INTERACT_RECORD_LEN }
+}
+
+// 客户端上报已配置 NPC 的交互开始/完成状态
+// @cmd CS_NPC_INTERACT_RECORD_TRIGGER
+message CS_NpcInteractRecord_Trigger {
+    NpcInteractRecordData record = 1; // 本次上报的 NPC ID 和交互状态
+}
+
+// 返回本次 NPC 交互状态的处理结果
+// @cmd SC_NPC_INTERACT_RECORD_TRIGGER
+message SC_NpcInteractRecord_Trigger {
+    int32 result = 1; // 0=成功，其他值表示失败
+    NpcInteractRecordData record = 2; // 服务器处理后的最终状态
+}

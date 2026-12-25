@@ -1,0 +1,49 @@
+syntax = "proto3";
+package msg;
+option  go_package = "proto/GameMsg";
+
+// @desc 大世界技能树节点信息
+message WorldSkillTreeNodeInfo // @gencstruct
+{
+    uint32 node_id = 1; // 节点 ID（对应 P_WorldSkillTreeNodeTable.ID）
+    uint32 level   = 2; // 当前等级
+}
+
+// @desc 单棵大世界技能树信息
+message WorldSkillTreeInfo // @gencstruct
+{
+    uint32 tree_type = 1;                      // 技能树类型（WorldSkillTreeType_Enum）
+    uint32 skill_points = 2;                   // 剩余技能点
+    repeated WorldSkillTreeNodeInfo nodes = 3; // 节点列表 @len{ msg::MAX_WORLD_SKILL_TREE_NODE_NUM }
+}
+
+// @desc 查询大世界技能树数据请求
+// @cmd CS_WORLD_SKILL_TREE_DATA_REQ
+message CS_WorldSkillTree_Data_Req
+{
+}
+
+// @desc 查询大世界技能树数据响应
+// @cmd SC_WORLD_SKILL_TREE_DATA_RSP
+message SC_WorldSkillTree_Data_Rsp
+{
+    int32                      result = 1; // 0=成功
+    repeated WorldSkillTreeInfo trees  = 2; // 全量技能树列表 @len{ msg::MAX_WORLD_SKILL_TREE_TYPE_NUM }
+}
+
+// @desc 升级技能树节点请求
+// @cmd CS_WORLD_SKILL_TREE_UPGRADE_NODE_REQ
+message CS_WorldSkillTree_Upgrade_Node_Req
+{
+    uint32 node_id   = 1; // 要升级的节点 ID（对应 P_WorldSkillTreeNodeTable.ID）
+    uint32 tree_type = 2; // 所属技能树类型（WorldSkillTreeType_Enum）
+}
+
+// @desc 升级技能树节点响应
+// @cmd SC_WORLD_SKILL_TREE_UPGRADE_NODE_RSP
+message SC_WorldSkillTree_Upgrade_Node_Rsp
+{
+    int32              result    = 1; // 0=成功
+    WorldSkillTreeInfo tree_info = 2; // 变化后该棵技能树的完整数据
+}
+

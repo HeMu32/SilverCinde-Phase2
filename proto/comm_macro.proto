@@ -1,0 +1,2347 @@
+syntax = "proto3";
+
+package msg;
+
+enum EnmComm
+{
+    ENM_COMM_NONE = 0;
+}
+
+// 平台类型
+enum EnmPlatID
+{
+    ENM_PID_UNKNOWN = 0; // 未知：客户端未上报或上报非法值，不得当作任一真实平台使用
+    ENM_PID_IOS     = 1; // iOS
+    ENM_PID_ANDROID = 2; // Android
+    ENM_PID_PC      = 3; // PC
+    ENM_PID_PSN     = 4; // PS5
+}
+
+// 性别
+enum EnmGender
+{
+    ENM_GENDER_INVALID = 0; //  无效值
+    ENM_GENDER_MALE    = 1; //  男性
+    ENM_GENDER_FEMALE  = 2; //  女性
+    ENM_GENDER_MAX     = 3; //  最大性别
+}
+
+// 角色身份
+enum EnmRole
+{
+    ENM_ROLE_INVALID = 0; //  无效值
+    ENM_ROLE_MAIN    = 1; //  主角自己
+    ENM_ROLE_SECOND  = 2; //  另一个性别的主角(女主弟弟)
+}
+
+enum EnmSizeLimit
+{
+    option allow_alias          = true;
+    reserve                     = 0;
+    DENINE_WARNING              = 0;
+    MAX_TOKEN_LEN               = 1024; // token的最大长度
+    MAX_NAME_LEN                = 48;   // 角色名字的最大长度
+    MAX_ROLE_NAME_DIGIT_COUNT   = 6;    // 角色名中 ASCII 数字(0-9)的最大个数（策划要求的产品规则，非 PS5 / PSN 等平台限制）
+    MAX_SDKUID_LEN              = 48;   // userID的最大长度
+    MAX_ROLE_NUM_ONE_ACCOUNT    = 3;    // 最大角色个数
+    MAX_USERID_LEN              = 500;  // userid的最大长度
+    MAX_PASSWD_LEN              = 50;   // userid的最大长度
+    MAX_UDID_SIZE               = 100;   // udid的最大长度
+    MAX_CHANNEL_USERNAME_LEN    = 64;   // 渠道帐号昵称最大长度（PSN online id 上限 16 字符，按 UTF-8 4 字节/字符留足）
+    MAX_CHANNEL_NAME_LEN        = 64;   // 渠道名最大长度（如 psn / steam / appstore，短标识串，与昵称同量级留足）
+    MAX_CHANNEL_UID_LEN         = 128;  // 渠道账号唯一标识最大长度（PS 登录为 Sony accountId 数字串，留足余量）
+    MAX_ITEM_LEN                = 1000;  // 背包最大上限
+    MAX_ITEM_HOLE_GROUP_LEN     = 20;   // 背包共享组最大上限
+    MAX_CHARACTER_LEN           = 100;
+    MAX_SAVEPOINTS              = 300; // 最大存档点数量
+    MAX_EQUIP_POS               = 10;  // 装备槽
+    MAX_DYNAMIC_COLLECTION_LEN  = 1000;//动态采集物最大上限
+    MAX_STATIC_COLLECTION_LEN   = 6000;// 静态采集物最大上限
+    MAX_CORE_OBSERVE_COLLECTION_LEN = 500; // 核心观察收集品数量上限
+    MAX_URBAN_MEMORY_LEN = 10; // 城区记忆数量上限
+    MAX_URBAN_MEMORY_LEVEL_REWARDS_LEN = 30; // 单个城区记忆等级奖励数量上限
+    MAX_LIMIT_GROUP_LEN         = 50; // 限次组最大数量
+    MAX_BATTLE_PASS_LEN         = 10; // 战令最大数量
+    MAX_PATROL_MONSTER_LEN      = 400; // 巡逻怪最大数量
+    MAX_CHARACTER_TEAM_MEMBERS  = 4;  // 一个编队最多角色数
+    MAX_CHARACTER_TEAMS         = 15; // 最大编队数量
+    MAX_CHARACTER_NUMS          = 50; // 最大角色个数
+    MAX_CHARACTER_SKIN_NUM      = 300; // 已解锁角色皮肤数量上限
+    MAX_TASKACTION_LEN          = 30;  // 单 step 的 step_actions 上限（复杂 step 可监听多个任务）
+    MAX_TASKFAILACTION_LEN      = 5;   // 单 step 的 fail_action 上限
+    MAX_PROCESSING_TASKS_LEN    = 1000;
+    MAX_COMPLETED_TASKS_LEN     = 4096;
+    MAX_TASK_ACCEPT_FINISHED_CONDS_LEN = 1024; // 待接取条件已完成集合上限
+    MAX_TASK_ACCEPT_UNLOCKED_TASKS_LEN = 300;  // 已解锁待接取任务集合上限
+    MAX_TASK_LOCAL_VARIABLE_LEN = 10;  // 单任务的局部变量数量上限
+    MAX_TASK_VAR_SNAPSHOT_LEN   = 8;   // 单任务局部变量回档目标快照记录数上限（rollback 目标数；滚动存档点独立字段不计入）
+    MAX_TRACKED_TASKS_LEN      = 128;  // 任务追踪记录上限（每个大世界一条，≥ 世界地图数量）
+    MAX_WHITE_ACCOUNT_OWNER_LEN = 30;
+    MAX_TEMP_GLOBAL_BUFF        = 10; // 最多临时局外buff种数（预留10种）
+    MAX_DUNGEONS_TYPE_INSTANCE_LEN = 25; // 副本类型实例数量
+    MAX_DUNGEONS_GROUP_LEN      = 200; // 副本组最大数量
+    MAX_ATTRIBUTE_COMPONENT_LEN = 10;
+    MAX_ATTRIBUTE_SYSTEM_LEN    = 10;
+    MAX_TEAM_NAME_LEN           = 43;   // 编队名字最大长度（14个汉字×3+1）
+    MAX_ATTRIBUTE_NUM           = 150;  // 局外属性列表
+    MAX_TRACKED_TARGETS_LEN     = 4;    // 追踪的 Target 最大数量
+    MAX_CHARGE_LEN              = 5000;  //单个角色 all_charges 的记录条数上限，同时是每笔订单发货快照的容量上限（快照已合并进 DBChargeInfo）
+    MAX_GOODS_ORDER_LEN         = 72;  //商品订单长度（五段式最坏 58 字节，留余量）
+    MAX_SDK_ORDER_LEN           = 32;  //中台 SDK 订单号长度（样例 16 位数字）
+    MAX_CHARGE_PRICE_LEN        = 16;  // 报价文本最大长度（纯十进制、无货币符号）
+    MAX_CHARGE_CURRENCY_LEN     = 12;  // 币种文本最大长度（货币代码，远短于 channel/region）
+    MAX_MONEY_CHARGE_BONUS_LEN = 50;   // 首充双倍消耗记录上限，须 >= P_NewChargeMoneyTable 行数
+    MAX_ONLINE_BRIEF_ADDR_LEN   = 32;   // 源/目的地址最大长度
+    MAX_MSG_PKG_BODY_LEN        = 8096; // 协议正文最大长度（暂定为8K）
+    MAX_RETRY_PASS_REQ_LIST_LEN = 5;    // 待重新中转的协议的最大数量
+    MAX_CASES_LEN               = 50;   // 案件最大数量
+    MAX_CLUES_LEN               = 1000;  // 线索最大数量
+    MAX_EVIDENCES_LEN = 200; // 案件证据最大数量
+    MAX_CASE_PUBLISHED_STAGES_LEN = 50; // 案件已公布阶段最大数量
+    MAX_CASE_ENDING_STAGES_LEN = 50; // 案件已完成阶段最大数量
+    MAX_CASE_VIDEO_PLAYED_LEN = 20; // 案件已播放演出视频 playid 最大数量
+
+
+    MAX_GACHA_POOL_NUMS         = 20;   // 玩家身上的卡池信息数量
+    MAX_HOUSE_LEN               = 300;  // 拥有房子列表最大数量
+    MAX_HOUSE_MAIL_LEN          = 100;  // 房产邮件列表最大数量
+    MAX_HOUSE_GROUP_TARGET_NUM  = 5;   // 房产组目标最大数量
+    MAX_HOUSE_GROUP_NUM         = 50;   // 房产组最大数量
+    MAX_HOUSE_DISPATCH_CHAR_NUM = 5; // 房产派遣角色最大数量
+    MAX_HOUSE_SHOP_GOODS_NUM    = 100;  // 房产商店商品列表最大数量
+    MAX_HOUSE_FRAGMENT_NUM           = 200;  // 房产线索累积列表最大数量
+    MAX_HOUSE_TIMED_ITEM_PENDING_NUM    = 20;  // 房产 TimedItemOutput 待领取道具种类上限
+    MAX_HOUSE_GLOBAL_EFFECT_PER_CHAR    = 5;  // 单角色最多 TimedItemOutput effect 条数
+    MAX_HOUSE_INTERIOR_RESIDENT_NUM         = 10;  // 内景房产入驻居民最大数量
+    MAX_HOUSE_INTERIOR_TASK_NUM              = 100; // 内景房产任务手册任务总数上限
+    MAX_HOUSE_INTERIOR_CHAPTER_NUM          = 10;  // 内景房产任务章节总数上限
+    MAX_HOUSE_INTERIOR_CHAPTER_MILESTONE_NUM = 3;  // 单章节里程碑档位上限
+
+    MAX_HOUSE_BUTLER_SKILL_GROUP_NUM     = 20;  // 单个管家技能组总数上限
+    MAX_HOUSE_BUTLER_PENDING_ITEM_NUM    = 20;  // 管家周期产出待领取道具种类上限
+    MAX_HOUSE_BUTLER_TIMER_NUM           = 10;  // 管家周期技能计时条目上限（GainItem/ButlerAffinity/ButlerExp）
+    MAX_HOUSE_INTERIOR_BUTLER_HOUSE_NUM  = 20;  // 玩家拥有内景房产（管家技能存储）上限
+
+    MAX_FURNITURE_NUM                   = 500; // 玩家家具背包最大种类数量
+    MAX_FURNITURE_INTERIOR_HOUSE_NUM    = 10;  // 内景房产最大数量
+    MAX_FURNITURE_POS_PER_HOUSE         = 300; // 单个内景房产最大家具摆放位置数量
+    MAX_FURNITURE_ATTACHED_NUM          = 20;   // 单个一级家具的最大附属数量（二级+三级合计）
+    MAX_FURNITURE_SLOT_POOL_NUM         = 10000; // 单个玩家的摆放槽位池容量（跨全部内景房产共用，一级硬槽+附属软槽合计）
+
+    MAX_INTEL_FAVORITE_NUM      = 50;   // 情报中心收藏玩法入口最大数量
+    MAX_BATTLE_MAP_LEN          = 300;  // 战斗副本最大数量
+    MAX_GEM_SLOTS               = 3;    // 每个角色的最大宝石数量
+    MAX_MONTH_CARD_NUM          = 4;    // 月卡数量最大值
+    MAX_SIGN_GIFT_NUM           = 30;   // 累签礼包数量最大值
+    MAX_MAIL_ATTACHMENTS_LEN    = 20;   // 邮件最大附件个数
+    MAX_MAIL_TITLE_LEN = 201; // 邮件标题最大长度，50个中文字，按4个字节算，多留1个字节存
+    MAX_MAIl_FROM_LEN = 41; // 邮件发送者名字最大长度，10个中文字，按4个字节算，多留1个字节存
+    MAX_MAIL_CONTENT_LEN = 2001; // 邮件内容最大长度，500个中文字，，按4个字节算，多留1个字节存
+    MAX_MAIL_CLAIM_GUARD_LEN    = 1000; // 领取在途 guard 上限（scene SHM，4KB/玩家）；一键领取单批同受此钳制
+    MAX_MAILBOX_SAVE_LEN        = 5000; // mailsvr 单玩家邮箱物理上限（不进 SHM）；生效上限 = min(GetMailMaxSaveCount, 本值)
+    MAX_MOTIVE_ELEM_NUM         = 3050; // 专武最大数量
+    MAX_MOTIVE_SKIN_NUM         = 100;  // 暂定100，待与策划确认通用皮肤实际上限
+    MAX_CHECK_TEXT_LEN          = 200;  // 检查文本合规最大长度
+    MAX_HORDE_NUM               = 100;  // 尸潮副本最大数量
+    MAX_COMMON_ITEM_LEN         = 500;  // 新背包最大上限
+    MAX_UNLOCK_ITEM_LEN         = 5000; //解锁的道具ID最大上限（须 >= 道具表行数，TableItem::check 启动期校验）
+    MAX_SILVER_CREATURE_LEN     = 50;   // 液银生物最大数量
+    MAX_GACHA_COLLECT_POOL_NUMS = 10;   //卡池类型数量
+    MAX_ITEM_CD_TYPE_LEN        = 20;   // 道具CD组类型数量
+    MAX_ITEM_PENDING_AWARD_SHOW_LEN     = 32; // 离线发货待补弹的「获得道具」事件条数上限（超出丢最旧）
+    MAX_PENDING_AWARD_SHOW_ITEMS_LEN    = 10; // 单条待补弹事件内的道具种类上限
+    //通缉令相关
+    MAX_WANTED_TYPE_LEN         = 5; // 通缉令种类上限
+    MAX_WANTED_LEN              = 20; // 通缉令个数上限
+    MAX_WANTED_STEP_ATGS_LEN    = 5; // 通缉令步骤参数上限
+    MAX_WANTED_BLESS_LEN        = 50; // 通缉令祝福上限
+    MAX_WANTED_BIONICS_LEN      = 10; //通缉令仿生品数量上限（设计限制：手写代码 WantedCharacter/WantedBionics 按此值判定在场上限，不随意调）
+    MAX_WANTED_BOND_LEN         = 50; //通缉令羁绊数量上限
+    MAX_WANTED_RELICS_LEN       = 50; //通缉令遗物数量上限
+    MAX_WANTED_BATTLE_WIN_AWARD_LEN = 20; //通缉令每次战斗后要给的奖励ID数量上限
+    MAX_WANTED_CHOOSE_AWARD_INFOS_LEN = 40; //通缉令单次三选一信息 奖励数量上限
+    MAX_WANTED_CHOOSE_EVENT_LEN = 5; //通缉令选择事件数量上限
+    MAX_WANTED_CHOOSE_AWARD_COUNT = 20; //通缉令当前步骤最多的三选一次数
+    MAX_WANTED_QUEUE_AWARD_IDS_LEN = 20; //通缉令当前步骤顺序领取的奖励条目数量上限
+    MAX_WANTED_QUEUE_AWARD_MERGE_LEN = 30; //通缉令队列单条合并的 awardId 数量上限（须 == DIRECT_LEN）
+    MAX_WANTED_QUEUE_AWARD_DRAW_LEN = 60; //通缉令队列单条预抽取结果数量上限（须 >= MERGE_LEN × 单award最大抽数）
+    MAX_WANTED_QUEUE_AWARD_DIRECT_LEN = 30; //通缉令队列单条 Direct 类（Coin/HP）冻结快照数量上限（须 == MERGE_LEN）
+    MAX_WANTED_QUEUE_AWARD_DIRECT_INFO_LEN = 8; //通缉令队列单条 Direct 快照内 infos[] 长度上限
+    MAX_WANTED_EVENT_HISTORY_LEN = 50; //通缉令历史事件数量
+    MAX_WANTED_DIFFICULTY_LEN = 10; //通缉令难度上限
+    MAX_UNLOCK_TELEPORT_LEN    = 1000; // 传送点解锁最大数量
+    MAX_WANTED_ADVENTURE       = 30;// 通缉令奇遇最大数量
+    MAX_WANTED_NPC_MAX       = 50;// 通缉令NPC最大数量
+    MAX_WANTED_STAMINA       = 20;// 通缉令体力兑换最大数量
+    MAX_WANTED_SHOP          = 5;// 通缉令商店最大数量
+    MAX_WANTED_SHOP_GOODS    = 50;// 通缉令商店最大商品数量
+    MAX_WANTED_RECOVER       = 20;// 通缉令回血玩法最大数量
+    MAX_WANTED_REVIVE       = 20;// 通缉令复活玩法最大数量
+    MAX_WANTED_ENTRY_RED_DOT_NOTIFIED_LEN = 50; // 通缉令 entry 红点已通告 ID 上限（理论最大 = MAX_WANTED_TYPE_LEN × MAX_WANTED_DIFFICULTY_LEN = 5 × 10）
+    MAX_WANTED_CHOOSE_DROP_LEN = 50; // 通缉令体力兑换自选掉落已设置 entry 上限（理论最大 = MAX_WANTED_TYPE_LEN × MAX_WANTED_DIFFICULTY_LEN = 5 × 10）
+    MAX_WANTED_CHOOSE_DROP_INDEX_LEN = 100; // 单个 entry 可预选的权重项 index 上限（现有掉落组最大 56 行，留足余量）
+    MAX_WANTED_EFFECT_LEN   = 500;// 通缉令效果最大数量
+    MAX_WANTED_ATTR_LEN     = 20;// 通缉令属性最大数量（设计限制：WantedData 按此值打底槽位并按属性枚举下标访问，不随意调）
+    MAX_WANTED_UNLOCKED_BLESS_POOL_LEN = 1000; //祝福池已经解锁的祝福数量上限
+    MAX_WANTED_UNLOCKED_RELIC_POOL_LEN = 1000; //遗物池已经解锁的遗物数量上限
+    MAX_WANTED_UNLOCKED_BIONIC_POOL_LEN = 500; //仿生品池已经解锁的仿生品数量上限
+    MAX_WANTED_UNLOCKED_GEM_POOL_LEN = 300; //宝石池已经解锁的宝石数量上限
+    MAX_WANTED_GEM_LEN     = 300; //通缉令宝石仓库最大数量
+    MAX_WANTED_PENDING_PROMOTE_GEM_LEN = 50; //通缉令待进化或合成的宝石数量上限
+    MAX_WANTED_GEM_CHAIN_SOURCE_LEN = 50; //通缉令宝石链路单次合成材料数量上限
+    MAX_WANTED_GEM_CHAIN_EVOLVE_LEN = 1000; //通缉令宝石链路进化配方条数上限
+    MAX_WANTED_GEM_CHAIN_MERGE_LEN = 1000; //通缉令宝石链路合成配方条数上限
+    MAX_WANTED_TALENT_NODE_LEN = 100;//通缉令天赋树节点最大数量
+    MAX_WANTED_TALENT_LEN = 20;//通缉令天赋树最大数量
+    MAX_WANTED_CREDIT_CLAIMED_LEN = 50; //通缉令周积分已领取奖励档位数量上限
+    MAX_WANTED_FINISHED_ADV_OPTION_LEN = 1000; //通缉令已完成奇遇选项ID集合上限（全局常驻，按 P_WPAdvOptionTable 规模留足冗余）
+    MAX_WANTED_EVENT_FINISH_COUNT_LEN = 1000; //通缉令事件完成次数记录条数上限（全局常驻，按 P_WantedPosterEventTable 规模留足冗余）
+    MAX_WANTED_NARRATIVE_FINISHED_LEN = 1000; //通缉令已完成叙事 ID 集合上限（全局常驻，按 S_WPNarrative 规模留足冗余）
+    MAX_WANTED_OBTAINED_GEM_LEN = 1000; //通缉令生涯已获得宝石 ID 集合上限（全局常驻，不随局清理）
+    MAX_WANTED_NARRATIVE_SPAWNED_LEN = 100; //单场已打开窗口的叙事 ID 上限
+    MAX_WANTED_SWITCH_LEN = 32; //肉鸽玩家级开关数量上限（P_WPSwitch 行数不得超过此值）
+    // 每日活跃相关
+    MAX_DAILY_MISSION_REWARD_LEN = 10; // 每日活跃任务奖励数量上限
+    MAX_DAILY_MISSION_LIST_LEN   = 30; // 每日活跃任务目标数量上限
+    // 签到活动相关
+    MAX_SIGNIN_ACTIVITY_DAY_LEN         = 30;   // 签到活动的最大天数
+    MAX_ACTIVITY_TYPE_INST_LEN = 20; // 活动同时开放的数量
+    MAX_MONEY_TYPE_LEN = 64; // 货币类型数量上限（DBMoney.repeated data 与 DBStatisticsCurrency.currency_list 容量，须与 scenesvr MoneyDefine.h 一致）
+    MAX_STATISTICS_CHARACTER_NUM = 100; // DBStatisticsPlayerCharacter.character_list 容量（与 MAX_CHARACTER_NUMS 解耦，留角色扩容余量）
+    MAX_STATISTICS_MONSTER_NUM = 100; // DBStatisticsMonster.monster_list 容量（按怪物原型 ID 记击败次数，满时丢新 key）
+    MAX_STATISTICS_SKILL_TYPE_NUM = 12; // DBStatisticsPlayerCharacterItem.skill_cast_by_type 容量（技能类型原始值范围 0～11，满时丢新 key）
+    MAX_STATISTICS_PREFER_FURNITURE_NUM = 64; // DBStatisticsPlayerCharacterItem.interacted_prefer_furniture_ids 容量（每角色已首互动的偏好家具数上限，须 ≥ 策划偏好家具总数，满时丢新 key）
+    MAX_LIMITED_TOKEN_INFO_LEN = 50; // 活动限定代币信息最大数量
+    // 任务活动相关
+    MAX_TASK_ACTIVITY_TASK_LEN = 64; // 任务活动的最大任务数量（@len 引用于 db_activity_cstruct.task_activity_datas，扩容增大 DB 记录尺寸）
+    // 闯关活动相关
+    MAX_CHALLENGE_STAGE_LEVEL_LEN = 20;   // 闯关活动的最大关卡数量（@len 引用于 db_activity_cstruct.level_datas，扩容增大 DB 记录尺寸）
+    MAX_CHALLENGE_STAGE_CLAIM_LEN = 50;  // 闯关活动已领奖励 ID 数量上限
+    // 外观盲盒活动相关
+    MAX_BLINDBOX_DRAW_RECORD_LEN = 20; // 单盲盒抽取记录上限（须 ≥ 奖池奖品数，为配表 P_BlindBoxTable.Pull_Count 扩容留余量）
+    MAX_BLINDBOX_PROGRESS_LEN    = 20; // 按盲盒ID长期保存的进度条数上限（每个盲盒主题一条，返场继承复用同一条）
+
+    // 区域进度管理相关
+    MAX_SUB_REGION_SEQUENCE_LEN = 50; // 子区域序列个数
+    MAX_SUB_REGION_LEN = 10; // 单个区域内子区域个数
+    MAX_REGION_LEN = 10; // 区域数量
+    MAX_PROGRESS_VALUE_LEN = 6; // 进度值数量
+    MAX_SUB_REGION_UNLOCKED_WIND_ROAD_NUM = 100; // 一个subregion的风道最大数量
+    // 引导相关
+    MAX_GUIDE_LEN = 500; // 引导数量
+    MAX_MISC_PB_STR_LEN = 1000000; //misc pbstr 序列化长度最大
+    MAX_TMP_TEAM_LEN = 200; // 临时编队最大数量
+    MAX_ELEMENT_LEN = 8; // 最大元素数量
+    // 解锁系统相关
+    MAX_UNLOCK_EVENT_LEN = 1000; // 解锁事件最大数量
+    MAX_UNLOCK_CONDITION_LEN = 1000; // 解锁条件最大数量
+    MAX_UNLOCK_FEATURE_LEN = 100; // 解锁功能最大数量
+    MAX_FEATURE_EVENT_LEN = 3; // 单个功能的解锁事件最大数量
+    // 战斗相关
+    MAX_BATTLE_NUMS = 200; // 最大战斗数量
+    // 竞速相关
+    MAX_HORSE_TRACK_NUM = 100; // 最大赛道数量
+    MAX_TRACK_REWARD_LEN = 3; // 赛道奖励最大数量
+    // 系统设置相关
+    MAX_SETTING_VALUE_LEN = 32; // 系统设置值最大长度
+    MAX_SETTING_MODULE_NUM = 50; // 模块数量
+    MAX_SETTING_MODULE_ENTRY_NUM = 50; // 单个模块内设置项的数量
+    MAX_CUSTOM_SETTING_VALUE_LEN = 500; // 自定义设置值最大长度
+    MAX_CUSTOM_SETTING_NUM = 20; // 自定义设置最大数量
+    // 黑板
+    MAX_BLACKBOARD_GROUP_NUM = 64; // 玩家同时持有的黑板组上限
+    MAX_BLACKBOARD_KEYS_PER_GROUP = 64; // 单组可落盘 Key 上限（含通缉令特殊 Type）
+    MAX_BLACKBOARD_KEY_LEN = 64; // 黑板 Key 字符串最大长度
+    MAX_BLACKBOARD_CHARS_PER_GROUP = 4; // 单组角色上限，对齐 MAX_CHARACTER_TEAM_MEMBERS
+    // 问卷相关
+    MAX_WJ_COMPLETED_NUM = 256; // 玩家身上缓存的已完成问卷最大数量
+    // 配方相关
+    MAX_RECIPE_LEN = 256; // 最大配方数量
+    // 成就相关
+    MAX_ACHIEVEMENT_LEN = 1000; // 成就最大数量
+    MAX_ACHIEVEMENT_GROUP_LEN = 50; // 成就组最大数量
+    // 前期历程相关
+    MAX_NEWBIE_STAGES_LEN = 30; // 前期历程阶段最大数量
+    MAX_NEWBIE_LEN = 100; // 前期历程事件最大数量
+    // 进度事件相关
+    MAX_PROGRESS_LEN = 2000; // 进度最大数量，这个未来抽成一个公共共享内存
+    //装备相关
+    MAX_EQUIPMENT_LEN = 3050; // 最大装备数量
+    MAX_EQUIPMENT_SUB_ATTR_LEN = 4; // 最大装备副属性数量
+    MAX_EQUIPMENT_ENCHANT_SLOT_LEN = 4; // 最大装备附魔槽位数量
+    // 红点相关
+    MAX_STATIC_RED_POINT_NUM = 1000; // 最大静态红点数量
+    MAX_DYNAMIC_RED_POINT_NUM = 100; // 最大动态红点数量
+    MAX_DYNAMIC_RED_POINT_BUSSINESS_ID_NUM = 100; // 最大动态红点业务ID数量
+    // 深渊
+    MAX_ABYSS_LEN = 30; // 最大深渊数量
+    MAX_ABYSS_LAYER_LEN = 32; // 单个深渊最大层数
+    MAX_ABYSS_ROOM_LEN = 3; // 单个深渊层最大房间数
+    MAX_ABYSS_LAYER_TASK_LEN = 3; // 单个深渊层最大任务数
+    // 好感度相关
+    MAX_AFFINITY_CHARCTER_NUM = 32; // 好感度角色最大数量（SHM 每 +1 约 5.3 MiB；超限 CheckCapacityLimits 拒绝启动）
+    MAX_AFFINITY_EVENT_NUM = 30; // 好感度限制单日触发次数的事件的最大数量
+    MAX_AFFINITY_ASSISTANT_POS_NUM = 10; // 最大助手点位数量
+    MAX_AFFINITY_MEMOIR_PHOTO_NUM = 20; // 单角色已解锁回忆录照片最大数量
+    MAX_AFFINITY_DATE_TASK_NUM = 6; // 单角色已完成约会任务最大数量
+    MAX_AFFINITY_INTEL_NUM = 20; // 单角色已读情报最大数量
+    MAX_AFFINITY_VOICE_NUM = 100; // 单角色已读语音最大数量
+    MAX_AFFINITY_COUPLE_ACTION_NUM = 20; // 单角色已完成双人动作最大数量
+    MAX_AFFINITY_MEMOIR_EVENT_NUM = 32; // 单角色回忆录事件记录最大数量
+    MAX_AFFINITY_INVITE_LOCATION_NUM = 8; // 单角色邀约地点最大数量
+    MAX_AFFINITY_INVITE_SCENARIO_NUM = 4; // 单角色单地点已触发邀约剧情最大数量（当前每地点 2 段，留 2 个版本追加位）
+    // 新手引导
+    MAX_ROOKIE_GUIDE_LEN = 500; // 新手引导最大数量
+    MAX_ROOKIE_GUIDE_EVENT_INDEX_LEN = 4; // 单条引导已完成事件索引最大数量
+    // 返利组
+    MAX_REBATE_GROUP_LEN = 200; // 最大返利组数量
+    // 图鉴系统相关
+    MAX_COMPENDIUM_LEN = 1000; // 最大图鉴条目数量
+    MAX_COMPENDIUM_AWARD_CLAIMED_LEN = 50; // 图鉴收集奖励已领取档位数量上限
+    // 载具相关
+    MAX_VEHICLE_LEN = 8; // 玩家最多可拥有的载具数量
+    MAX_VEHICLE_SKIN_LEN = 200; // 单个载具最多可拥有的皮肤数量
+    // MINI_FEATURE 相关
+    MAX_INTERACT_STATE_NUM = 1000; // 机关互动状态最大数量
+    MAX_PAID_RESOURCE_NUM = 64; // 付费/免费统计的资源条目上限（道具+货币统一按道具id存一份，当前约6个，远小于此值）
+    MAX_TEXT_MASK_ID_NUM = 1000; // TextMask 显示 ID 最大保存数量
+    MAX_CUSTOMER_SERVICE_EVENT_ID_NUM = 8; // 客服红点：水位同一秒内已处理事件 ID 的保存上限（满则丢最旧）
+    MAX_FOLLOW_REWARD_NUM = 64; // 端内社媒关注有礼：玩家记录数组容量，同时是配表条目数上限（超过则起服 FATAL）；配表删 ID 留下的失效记录在容量不足时惰性清理
+    // 报纸相关
+    NEWSPAPER_SLOT_COUNT = 4; // 每期固定版位数（主版+子版1~3），已确认固定为 4
+    MAX_NEWSPAPER_MESSAGE_NUM = 100; // 讯息总条数上限（可用池 + 已发放永久记录共用；超过则起服 FATAL，防丢弃）
+    MAX_NEWSPAPER_HISTORY_NUM = 20; // 历史发刊记录上限（满则丢最老）
+    // 天赋相关
+    MAX_TALENT_NODE_NUM = 128; // 单个角色天赋节点最大数量
+    MAX_TALENT_ATTR_NODE_LEVEL = 1; // 天赋属性节点最大等级
+    // 开锁天赋树相关
+    MAX_WORLD_SKILL_TREE_NODE_NUM = 64;   // 单棵大世界技能树节点最大数量
+    MAX_WORLD_SKILL_TREE_TYPE_NUM = 8;    // 大世界技能树类型最大数量
+    // 开锁实例相关
+    MAX_LOCK_INSTANCE_UNLOCKED_NUM = 5000; // 玩家已解锁的锁实例记录上限
+    // 命座相关
+    MAX_CONSTELLATION_POINT_NUM = 10; // 最大命座点数量
+    // Letter相关
+    MAX_LETTER_LEN = 200; // 最大Letter数量
+    MAX_LETTER_COMMIT_ITEM_LEN = 5; // 最大好感度信件提交道具记录
+    // 区域悬赏相关
+    MAX_HUNT_BOARD_COLUMN_LEN = 10; // 最大告示板栏位数量
+    MAX_HUNT_NODE_LEN = 128; // 区域悬赏最大节点数量（@len 引用于 db_hunt_cstruct.nodes，扩容增大 DB 记录尺寸）
+    MAX_HUNT_ENTRY_LEN = 300; // 侦探手册最大通缉令数量
+    MAX_HUNT_BOARD_LEN = 20; // 最大告示板数量
+    // 商店相关
+    MAX_SHOP_REFRESH_RECORD_LEN = 50; // 最大商店刷新记录数量
+    MAX_SHOP_SPEND_RECORD_LEN = 100;  // 最大商店消耗记录数量
+    // 咖啡制作相关
+    MAX_COFFEE_STAGE_NUM = 100; // 咖啡关卡最大数量
+    MAX_COFFEE_INGRE_NUM = 100; // 咖啡原料最大数量
+    MAX_COFFEE_ADD_INS_NUM = 100; // 咖啡配料最大数量
+    // Balatro 小丑牌相关
+    MAX_BALATRO_INVENTORY_LEN = 20; // 最大道具库存数
+    MAX_BALATRO_SHOP_ITEM_LEN = 8; // 最大商店商品数
+    MAX_BALATRO_SNAPSHOT_LEN = 10000; // 客户端快照最大长度
+    MAX_BALATRO_LEVEL_LEN = 100; // 最大难度等级数
+    MAX_BALATRO_JOKER_LEN = 128; // 最大小丑牌解锁数
+    MAX_BALATRO_CHARACTER_LEN = 20; // 最大可打牌角色数
+    // 玩家等级奖励相关
+    MAX_PLAYER_LEVEL_REWARD_CLAIMED_LEN = 200; // 已领取等级奖励节点的最大数量
+    // 名片系统（profile）相关
+    MAX_PROFILE_INTRODUCTION_LEN         = 128; // 简介字节上限（UTF-8，约 30 汉字余量）
+    MAX_PROFILE_DISPLAY_CHARACTER_NUM    = 4;   // 名片展示角色槽位上限
+    MAX_PROFILE_UNLOCKED_HEAD_ICON_NUM   = 500; // 已解锁头像id最大数量
+    MAX_PROFILE_UNLOCKED_HEAD_FRAME_NUM  = 500; // 已解锁头像框id最大数量
+    MAX_PROFILE_UNLOCKED_TITLE_NUM       = 500; // 已解锁称号id最大数量
+    MAX_PROFILE_UNLOCKED_DECORATION_NUM  = 500; // 已解锁名片主题id最大数量
+    // 单次批量查询他人【完整】名片的 uid 上限。回包 SSResProfileQuery 携带整卡（含
+    // display_character_detail_list），单卡最坏约 8.5KB（4 展示角色 × (128 天赋节点 + 10 装备
+    // + 10 命座)），50 张已约 425KB，逼近 NATS 默认 max_payload = 1MB。**本值不得上调**——
+    // 需要更大批量的调用方（好友 / 搜索 / 推荐列表）改用下面的简要查询。
+    MAX_PROFILE_QUERY_BATCH_NUM          = 50;
+    // 单次批量查询他人【简要】名片的 uid 上限（SSReqProfileBriefQuery）。回包是
+    // DBProfileCardBrief（只含列表展示字段），单卡最坏约 400B（简介 128B + 4 展示角色 + 十余个
+    // 小整数），200 张约 80KB，距 NATS 默认 max_payload = 1MB 有一个量级余量。
+    // 取 200 = 2 × MAX_FRIEND_NUM：好友列表拉满也只发一次 RPC，调用方不必拆批合并，
+    // 且给搜索 / 推荐等后续列表留出余量。
+    MAX_PROFILE_BRIEF_QUERY_BATCH_NUM    = 200;
+    // --- 在线状态（由名片自带的登入 / 登出时间推导，好友列表因此只需一次 RPC）---
+    // 判定口径：last_role_login_time > last_role_logout_time 即在线（两者都是名片上的毫秒
+    // 时间戳，权威源 RoleBaseData，由 scenesvr 随整卡快照写入），见 snssvr MakePresenceView。
+    //
+    // 本值是叠在上面那条判定之上的**陈旧上限**：scenesvr 崩溃 / 被 kill 时来不及写登出时间，
+    // 玩家会永远停在「登录 > 登出」，即永久在线。超过本值未更新登录时间的一律按离线处理。
+    //
+    // 取 3 天而不是更短：登录时间在整个在线期间**不刷新**（它是「上次点进游戏」而非心跳），
+    // 上限取小了会把长时间挂机的玩家误判成离线。它只用于兜住异常退出留下的幽灵，
+    // 不承担「多久算离线」的语义，故宁可取宽。
+    //
+    // 注意这仍是一个**展示分档**：正常登出后立刻转为离线，但异常退出最长仍会显示在线本值时长。
+    // 需要精确在线态的场景（投递、登录互斥、顶号裁决）一律读 loginsvr 的 presence key / SHM 路由表。
+    PROFILE_ONLINE_STALE_MAX_SECONDS     = 259200; // 3 天
+    // 好友系统（friend）相关
+    // 下面四个量的**业务真值在策划常量表** `P_FriendConstConfig`（Key 见各行注释），
+    // 这里的常量是**协议上限 + 兜底默认**，两个作用：
+    //   1. cs_friend.proto 的 `@len` 取值来源，即客户端定长数组容量——编译期量，删不掉；
+    //   2. 配表没加载时（gtest / 早期启动路径）的兜底值，见 FriendBlock.h 的 FriendLimits。
+    // 加载期强制配表值落在 [1, 本值]，越界让 snssvr 起不来（见 TableFriendConst::check）。
+    // 想调上限改配表即可；只有配表要超过本值时才需要一起抬这里，且必须同步客户端数组容量。
+    MAX_FRIEND_NUM                 = 100; // 好友数上限。配表 Key: MaxFriendCount
+    // 收到 / 发出的好友申请**各自**的条数上限（不是收发合计）。**满了就拒绝新申请**（收到侧回
+    // ENM_TEXT_FRIEND_APPLY_PEER_FULL，发出侧回 ENM_TEXT_FRIEND_APPLY_SELF_FULL），
+    // 不淘汰最旧一条：淘汰只能删掉本侧那一半，对端那一半仍在，必然留下一条单边申请
+    // （一方看得见、另一方看不见）。过期申请在每个读写入口都会被惰性清掉，
+    // 因此「满」指的是**未过期**申请达到上限。配表 Key: MaxFriendApplyCount
+    MAX_FRIEND_APPLY_NUM           = 50;
+    MAX_FRIEND_BLACKLIST_NUM       = 100; // 黑名单条数上限。配表 Key: MaxBlacklistCount
+    MAX_FRIEND_REMARK_NAME_LEN     = 48;  // 好友备注名字节上限（UTF-8，约 16 汉字）
+    MAX_FRIEND_SEARCH_RESULT_NUM   = 20;  // 昵称前缀搜索单页条数上限（服务端硬截）
+    MAX_FRIEND_SEARCH_OFFSET       = 500; // 昵称前缀搜索可翻到的最大偏移，越界即视为翻到底
+    MAX_FRIEND_SEARCH_CURSOR_LEN   = 32;  // 搜索游标字节上限（服务端自编码，超长即视为非法游标）
+    // 单次推荐返回条数的**协议上限**（`SC_Friend_Recommend_List_Rsp.recommend_friend_list` 的
+    // `@len`，即客户端数组容量），不是实际条数。实际条数读策划常量表
+    // `P_FriendConstConfig.RecommendFriendCount`（当前 20），加载期校验必须落在 [1, 本值]，
+    // 越界直接让 snssvr 起不来（见 `TableFriendConst::check`）。
+    // 想调推荐条数改配表即可，不需要动协议；只有配表要超过本值时才需要一起抬这里。
+    MAX_FRIEND_RECOMMEND_NUM       = 50;
+    MAX_FRIEND_HANDLE_APPLY_BATCH  = 20;  // 单次批量处理好友申请的 uid 上限
+    // 单次批量关系查询的 uid 上限。查询是纯内存 O(1) 哈希命中、回包每条约 70B，
+    // 50 条 ≈ 3.5KB，上限设成这个量级只为挡住构造超大包的恶意请求，不是性能瓶颈。
+    MAX_FRIEND_RELATION_QUERY_BATCH = 50;
+    // 好友申请有效期（7 天）。业务真值同样在配表，Key: FriendApplyExpireDuration；
+    // 本值是配表没加载时的兜底默认（见 FriendBlock.h 的 FriendLimits）。
+    // 与上面几个上限不同，它不是 @len 容量、没有协议侧硬约束，配表可以配得比本值大。
+    // ⚠ 申请条目只存 apply_time、过期时间是**算出来的**，因此把时长调小会让存量老申请
+    // 立刻按新时长判过期（可能瞬间集体消失），与上限类「调小不追溯存量」相反。
+    FRIEND_APPLY_EXPIRE_SECONDS    = 604800;
+    // 好友设置项条数上限（@len 引用于 SC_Friend_Setting_List_Rsp / SC_Friend_Setting_Changed_Ntf）。
+    // 取 16 而不是「当前项数」：设置列表是全量下发的，每加一项都改上限会连带改客户端校验，
+    // 留出余量后加设置项只需扩 EnmFriendSettingType。
+    MAX_FRIEND_SETTING_NUM         = 16;
+    // PS 好友 / 黑名单同步（CS_PS_Friend_*）相关
+    // PSN 黑名单条数上限。与 MAX_FRIEND_BLACKLIST_NUM(100) 不同，这个量**没有配表**：
+    // 真值源在 PSN 平台，游戏侧既不提供增删入口、也不落库，只能被动接收客户端上报，
+    // 因此上限只是「本进程愿意为单个玩家常驻多少条」的内存闸门，不是策划可调的玩法数值。
+    // 只存 role_id（8B），2000 条 ≈ 16KB/人 + 哈希开销，1 万在线约 19MB RSS 量级。
+    // 累计达到本值后**溢出部分丢弃、不淘汰已有条目**（与好友申请满时的口径一致：
+    // 淘汰会让「PSN 说拉黑了但游戏侧不拦」静默发生，宁可回超上限错误码让客户端可见）。
+    MAX_PS_BLACKLIST_NUM           = 2000;
+    // 单页 channel_uid 条数上限，同时是 CS_PS_Friend_*_Req.channel_uid_list 与
+    // SC_PS_Friend_*_Rsp 列表的 `@len` 容量。单条 channel_uid 上限 MAX_CHANNEL_UID_LEN(128)，
+    // 100 条约 13KB 请求；未命中缓存时对应一次 100 条的 sdksvr 批量转换 + 一次 dbsvr 批量反查。
+    // 分页由客户端自行切分，服务端只校验单页不超本值——超限**整页拒绝**，不截断后继续。
+    MAX_PS_SYNC_UID_BATCH          = 100;
+    // 战令（大月卡 BigMonthCard）相关
+    MAX_BIG_MONTH_CARD_LEVEL_LEN = 200; // 单周期战令等级奖励领取记录上限（@len 引用于手写 CStruct BigMonthCardData.rewards，须 >= 战令等级上限）
+    MAX_BIG_MONTH_CARD_EVENT_LEN = 100; // 单周期战令事件数量上限（@len 引用于手写 CStruct BigMonthCardData.events，含每日/每周/周期三类事件）
+    MAX_LINE_EXPOSE_LEN = 1000; // 单玩家行人线揭发记录条数上限（@len 引用于 DBExpose.line_expose_list，按不同行人线数量留足冗余）
+    MAX_REGION_EXPOSE_LEN = 120; // 单玩家行人区域揭发记录条数上限（@len 引用于 DBExpose.region_expose_list，区块量级远小于行人线）
+    MAX_USER_PLATFORM_LEN = 64; // 埋点平台快照上限（@len 引用于 RoleBaseData.user_platform；平台为短标识串，与 MAX_CHANNEL_NAME_LEN 同量级）
+    MAX_CLIENT_APPID_LEN = 64; // 客户端登录上报的 appid 上限（@len 引用于 RoleBaseData.app_id；gate 入口按 MAX_CLIENT_APPID_LEN-1 截断）
+    MAX_DCSESSION_ID_LEN = 64; // 客户端登录上报的埋点会话标识上限（字符串，非数字；gate 入口按 MAX_DCSESSION_ID_LEN-1 截断，login/scene 定长 char 数组存放）
+    MAX_CLIENT_IPV4_LEN = 16; // 客户端登录上报的 IPv4 文本上限（点分十进制最长 15 字符；gate 入口按 MAX_CLIENT_IPV4_LEN-1 截断，login 定长 char 数组存放）
+    MAX_CLIENT_IPV6_LEN = 64; // 客户端登录上报的 IPv6 文本上限（含 IPv4 映射/zone id 余量；gate 入口按 MAX_CLIENT_IPV6_LEN-1 截断，login 定长 char 数组存放）
+    MAX_CLIENT_LANGUAGE_LEN = 32; // 客户端语言 key 上限（如 zh_CN），含结尾 \0
+    MAX_CLIENT_DEVICE_INFO_LEN = 2048; // 客户端登录上报的设备信息上限（JSON 串，服务端原样记录；gate 入口按 MAX_CLIENT_DEVICE_INFO_LEN-1 截断，login 定长 char 数组存放；scene 登录回调上下文受 RPC_CBDATA_LEN_MAX=4096 约束，调大前先看 SceneLoginModule.cpp 的 static_assert）
+    MAX_NPC_INTERACT_RECORD_LEN = 1000; // 单玩家 NPC 交互记录条数上限（@len 引用于 DBNpcInteractRecord.record_list / SC_NpcInteractRecord_Get_Data.records；只记录 P_NPCInteractDispatchTable 中的 NPC，TableNpcInteract::check() 启动期守卫表行数 <= 该值）
+    // 运营功能禁用（见 src/component/function_disable/function_disable_spec.md）
+    MAX_FUNCTION_DISABLE_SYSTEM_LEN = 1000; // 单 world 禁用条目数上限（按 system_id 去重）
+    MAX_FUNCTION_DISABLE_SUB_LEN = 1000; // 单个 system_id 下禁用子项数上限
+    MAX_FUNCTION_DISABLE_ENTRY_LEN = 2000; // 快照条目上限：每个 system_id 至多整体 + 子项两条
+}
+
+// @desc 我与某玩家的关系（放进 FriendRelationData.relation_flags）
+//
+// **六态互斥**：陌生人 / 好友 / 收到对方申请 / 向对方发出申请 / 已拉黑 / 目标是自己，
+// 同一时刻只成立一种，回包里**恒定只有一位置起**。客户端可以直接 switch 单值，
+// 不需要处理任何组合。
+//
+// 互斥由服务端每个写入口保证，不是巧合：
+//   - 加好友 / 直接互加时清掉双向申请；
+//   - 拉黑时解除好友并清掉双向申请；
+//   - 申请落地前拒掉「已是好友」「已拉黑对方」「被对方拉黑」；
+//   - 双方几乎同时互相申请时收敛成直接互加（任一侧发现对方已申请自己就不再落申请）；
+//   - 过期申请在每个读写入口惰性清掉，故「有申请」恒等于「有未过期申请」。
+//
+// 取值仍用位（1/2/4/8/16）而不是 0..5 的顺序枚举：这样服务端内部的关系反查索引
+// （FriendBlock::FriendRelationBit）能用一个掩码同时表达四张关系表，也能把「多位同时置起」
+// 这种脏状态表达出来。**多位置起 = 服务端有写路径漏了清理，是 bug**：服务端在回包前会按
+// 拉黑 > 好友 > 收到申请 > 发出申请 收敛成单位并打 ERROR 日志（见
+// friend_rules::DominantRelationFlag），客户端因此不会收到组合值；万一收到，按未知状态处理。
+//
+// 放在 comm_macro.proto 而不是 cs_friend.proto：关系位不只是客户端协议字段，snssvr 内部索引
+// （FriendBlock::FriendRelationBit）与将来的 SS 侧接口都要按同一组取值对齐，属于公共定义。
+enum EnmFriendRelationFlag
+{
+    FRIEND_RELATION_NONE           = 0;  // 陌生人：与对方没有任何关系
+    FRIEND_RELATION_FRIEND         = 1;  // 已是我的好友
+    FRIEND_RELATION_RECEIVED_APPLY = 2;  // 我收到过对方的好友申请且未过期
+    FRIEND_RELATION_SENT_APPLY     = 4;  // 我向对方发出过好友申请且未过期
+    FRIEND_RELATION_IN_BLACKLIST   = 8;  // 对方在我的黑名单中（不含「我在对方黑名单」，本侧无此数据）
+    // 目标就是我自己。与「陌生人」分开：0 表示「查过了，是个陌生人」，本位表示「这条查的是自己」，
+    // 客户端据此隐藏加好友 / 拉黑等所有关系操作入口，而不是当成陌生人渲染出一个「加好友」按钮。
+    // 自己不可能出现在自己的四张关系表里，故本位不落在 snssvr 的关系索引里，
+    // 由回包处按 uid == 自己 直接置位。
+    FRIEND_RELATION_SELF           = 16;
+};
+
+// @desc 好友系统的设置项（放进 FriendSettingData.setting_type）
+//
+// **顺序枚举，不是位**：设置项是一张「类型 → 值」的表，一次请求只改一项，不需要掩码；
+// 与 EnmFriendRelationFlag 的取值规则不同，不要照抄成 1/2/4/8。
+//
+// 八项均已接入读写。两项 PS 设置与 SDK 社交受限的真值源在平台 / SDK 侧，由客户端读取后经
+// CS_Friend_Report_Social_Restrict_Req（受限两项，推荐）或 CS_Friend_Update_Setting_Req 上报，
+// 服务端是权威存储与执行方；其余五项是玩家在游戏内自设的。
+//
+// **取值域不都是开关**：FRIEND_SETTING_PROFILE_VISIBILITY 是三档枚举（EnmProfileVisibility），
+// 其余七项才是 0 / 1。写入前的取值域校验逐项写在 friend_setting::IsValidValue，不要按
+// 「非 0 即真」处理——客户端送来域外值说明两侧对该项理解不一致，静默兜底会把问题埋到线上。
+//
+// 放在 comm_macro.proto 而不是 cs_friend.proto：设置项标识既是 CS 字段，也要落到 snssvr 存储
+// 与后续 SS 侧接口上，属于公共定义。
+enum EnmFriendSettingType
+{
+    FRIEND_SETTING_NONE            = 0; // 非法 / 未指定，请求里取此值一律回 ENM_TEXT_FRIEND_SETTING_TYPE_INVALID
+    // 是否允许被别人推荐，默认允许（1）。关掉只摘候选池、不影响被搜索，见 friend_spec.md §4.7。
+    // 与 SC_Friend_Recommend_List_Rsp.allow_recommend 同源同值。
+    FRIEND_SETTING_ALLOW_RECOMMEND = 1;
+    // PS 跨平台限制：0 = 不限制跨平台，1 = 限制跨平台，默认不限制（0）。
+    // 打开后，非 PS 平台的玩家**仍能搜到**本人（ID / 昵称两路都不过滤），但不能加本人为好友、
+    // 不能给本人发私聊消息。**只在本人最后一次登录在 PS 平台时生效**——它是 PS 主机侧的设置，
+    // 换平台登录后不该继续拦人。详见 friend_spec.md §4.7.2。
+    FRIEND_SETTING_PS_CROSS_PLAY_RESTRICTED = 2;
+    // PS 账号的交流功能是否被平台限制（1 = 被限制），默认未限制（0）。取自 PSN 平台。
+    // 平台侧只给出「交流受限」这一个结果状态，家长控制、账号处罚等各种成因都收敛到它，
+    // 故按结果命名而不按成因命名。与上面两项在同一个界面上，故收在同一张设置表里，不单开协议。
+    // 打开后：好友申请收发均禁用（且开启当次清空两张申请表，关掉不恢复）、私聊收发均禁用、
+    // 头像与昵称不可修改。**不带平台门槛**：平台侧一旦判定受限，换平台登录也不解除。
+    // 详见 friend_spec.md §4.7.3。
+    FRIEND_SETTING_PS_COMMUNICATION_RESTRICTED = 3;
+    // 是否允许被加好友：1 = 允许，0 = 不允许，默认允许（1）。
+    // 关掉后**只拦新的好友申请**（对方申请时直接回 ENM_TEXT_FRIEND_PEER_REFUSE_APPLIED），
+    // 不清空已收到的申请、不解除已有好友——「不想再被打扰」与「把已经收到的申请一并作废」
+    // 是两件事，后者需要玩家显式操作。不影响被搜索、被推荐。详见 friend_spec.md §4.7.4。
+    FRIEND_SETTING_ALLOW_BE_APPLIED = 4;
+    // 是否接收系统推荐好友：1 = 接收，0 = 不接收，默认接收（1）。
+    // 关掉后**服务端也拦**：CS_Friend_Recommend_List_Req 直接回 ENM_TEXT_FRIEND_RECV_SYS_RECOMMEND_OFF
+    // （6449），不下发任何候选、不占限频额度、不改「今日已展示」账本。客户端本就不该展示推荐界面，
+    // 服务端这一道是权威边界（早期口径是「服务端只存值不判定」，已按需求方新口径改为服务端拦截）。
+    // 与 FRIEND_SETTING_ALLOW_RECOMMEND 是两个方向、互不影响：前者是「别人的推荐列表里有没有我」，
+    // 本项是「我能不能拉到推荐列表」。详见 friend_spec.md §4.7.5。
+    FRIEND_SETTING_RECV_SYS_RECOMMEND = 5;
+    // 角色信息对外展示范围，取值域是 EnmProfileVisibility（0 = 所有人 / 1 = 仅好友 / 2 = 不展示），
+    // 默认所有人（0）。**这是唯一取值域不是 0/1 的设置项。**
+    // 拦的是名片详情（CS_PROFILE_QUERY_REQ），不拦好友列表 / 搜索结果里的简略名片；
+    // 取 NONE 时额外从推荐候选池摘除（与 FRIEND_SETTING_ALLOW_RECOMMEND 取交集），
+    // 但**不影响被搜索**。详见 friend_spec.md §4.7.6。
+    FRIEND_SETTING_PROFILE_VISIBILITY = 6;
+    // 是否可聊天：1 = 可聊天，0 = 不可聊天，默认可聊天（1）。
+    // 关掉后本人的私聊**收发双向禁用**（自己发不出、别人也发不进来），判定与 PS 交流受限
+    // 走同一个函数，不单开一条判定链。不影响世界频道等非私聊频道。详见 friend_spec.md §4.7.7。
+    FRIEND_SETTING_ALLOW_CHAT = 7;
+    // SDK 社交受限（1 = 受限），默认未受限（0）。取自 SDK：按法律法规与账号设置判定，客户端在登录
+    // 与 UI 切换时检查并上报（CS_Friend_Report_Social_Restrict_Req）。与 PS 交流受限是**两个独立位**，
+    // 各管各的、互不覆盖。受限期间：
+    //   - 好友申请：不能发起、不能接收、不能同意已收到的申请（拒绝 / 已有好友不受影响）；
+    //     **开启时不清申请表**，关掉即恢复；
+    //   - 昵称 / 签名：不可修改；
+    //   - 查看他人名片详情：不可；
+    //   - 展示自己名片：按 PROFILE_VISIBILITY_NONE 处理（对外不展示详情 + 摘出推荐候选池），
+    //     与玩家自设的展示范围取更严的一档，随名片落库，离线时同样生效；
+    //   - 私聊：**本期未接**。
+    // 不带平台门槛。详见 friend_spec.md §4.7.9。
+    FRIEND_SETTING_SDK_SOCIAL_RESTRICTED = 8;
+};
+
+// @desc 受限状态上报值（CS_Friend_Report_Social_Restrict_Req 的各字段）
+//
+// 三态而不是 bool：两项受限各自只在一部分客户端上拿得到（PSN 交流受限只有 PS 端能读），
+// 用 bool 的话 PC 端每次上报都得填一个 false，会把上一次在 PS 端登录时记下的受限状态
+// 冲掉——而 PS 交流受限是不带平台门槛的。取 UNCHANGED 的字段服务端原样保留。
+enum EnmSocialRestrictReport
+{
+    SOCIAL_RESTRICT_REPORT_UNCHANGED = 0; // 本次不上报该项，服务端保持现值
+    SOCIAL_RESTRICT_REPORT_OFF       = 1; // 未受限
+    SOCIAL_RESTRICT_REPORT_ON        = 2; // 受限
+};
+
+// @desc 角色信息对外展示范围（FRIEND_SETTING_PROFILE_VISIBILITY 的取值域）
+//
+// **顺序枚举，不是位值**，且**必须 ALL = 0**：该值要落到 proto3 的 DBSnsPrivacyData
+// 与名片快照里，proto3 标量字段缺省即 0，只有让 0 等于业务默认值（所有人可见），
+// 老数据 / 未写过该字段的玩家读回来才是正确的默认行为。反过来把 NONE 定成 0 会让
+// 所有存量玩家一夜之间变成「不展示」。
+//
+// **只约束名片详情，不约束简略名片**：好友列表 / 搜索结果 / 推荐列表里的简略名片一律照发，
+// 本枚举的值也随简略名片和完整名片一起下发（ProfileData.profile_visibility），客户端拿到
+// 就能就地决定「这张名片能不能点进详情」，不需要先发一次请求再被服务端拒。服务端侧
+// CS_PROFILE_QUERY_REQ 仍然独立判定一次，客户端的就地拦截只是省一次往返，不是安全边界。
+enum EnmProfileVisibility
+{
+    PROFILE_VISIBILITY_ALL          = 0; // 所有人可查看名片详情（默认）
+    PROFILE_VISIBILITY_FRIENDS_ONLY = 1; // 仅好友可查看名片详情，陌生人被拦
+    PROFILE_VISIBILITY_NONE         = 2; // 任何人都不可查看名片详情，且从推荐候选池摘除
+};
+
+// @desc PS 好友 / 黑名单同步的单次上报操作（CS_PS_Friend_List_Req / _Blacklist_Req 的 op）
+//
+// **顺序枚举，不是位值**：一次上报只做一件事，不做按位或。
+//
+// 用途：PS 好友与黑名单的真值源在 PSN 平台，由客户端推给 snssvr。全量首页、全量续页、
+// 之后的增量增删复用同一个 cmd，靠本枚举区分，客户端只需处理一条消息、首次拉取时在参数里
+// 标记一下即可。清空只发生在 RESET，因为 snssvr 的玩家对象跨登出常驻内存、登录事件与
+// 客户端的包之间无投递顺序保证，服务端侧没有可靠的「登录时清空」钩子。
+//
+// 放在 comm_macro.proto 而不是 cs_friend.proto：该操作语义既是 CS 字段，也要落到 snssvr
+// 内部的会话态标记与后续 SS 侧接口上，属于公共定义。
+enum EnmPsSyncOp
+{
+    PS_SYNC_OP_NONE   = 0; // 非法 / 未指定，请求里取此值一律按参数错误处理
+    // 一轮全量重传的首页：服务端先清空该列表的存量数据，再落地本页。清空的唯一时机。
+    PS_SYNC_OP_RESET  = 1;
+    // 新增。同时承载「全量重传的后续分页」与「平台侧后来新增的条目」——两者服务端行为
+    // 一致（只累加、按 channel_uid 去重），客户端不必区分。
+    PS_SYNC_OP_ADD    = 2;
+    // 删除：按 channel_uid 从列表中移除；列表里不存在的条目静默跳过，不算错误。
+    PS_SYNC_OP_REMOVE = 3;
+};
+
+enum EnmBalatroRunStatus
+{
+    BALATRO_RUN_STATUS_NONE         = 0; // 无对局
+    BALATRO_RUN_STATUS_PLAYING      = 1; // 进行中
+    BALATRO_RUN_STATUS_WIN          = 2; // 通关
+    BALATRO_RUN_STATUS_LOSE         = 3; // 失败
+    BALATRO_RUN_STATUS_HELL_GATEWAY = 4; // 普通段全清，等待玩家选择结算或进入噩梦
+}
+
+enum EnmBalatroBlindStatus
+{
+    BALATRO_BLIND_STATUS_READY    = 0; // 等待开始
+    BALATRO_BLIND_STATUS_PLAYING  = 1; // 进行中
+    BALATRO_BLIND_STATUS_SHOPPING = 2; // 商店阶段
+}
+
+enum EnmBalatroFailReason
+{
+    BALATRO_FAIL_REASON_NONE      = 0; // 未失败
+    BALATRO_FAIL_REASON_GIVE_UP   = 1; // 主动放弃
+    BALATRO_FAIL_REASON_LOW_SCORE = 2; // 未达积分
+}
+
+enum EPackType
+{
+    EPACKTYPE_MIN             = 0;
+    EPACKTYPE_MAIN            = 1; // 主背包
+    EPACKTYPE_EQUIP           = 2; // 装备背包
+    EPACKTYPE_TEMP_MAIN       = 3; // 临时背包
+    EPACKTYPE_SILVER_CREATURE = 4; // 液银生物背包
+    EPACKTYPE_GEM             = 5; // 宝石背包
+    EPACKTYPE_MAX             = 6; // MAX背包
+}
+
+enum ESource
+{
+    ESOURCE_MIN     = 0;
+    ESOURCE_NORMAL  = 1;
+    ESOURCE_PACKAGE = 2;
+}
+
+// @desc 账号登录结果
+// @TextCode
+enum EnmTextCode
+{
+    //通用成功返回
+    ENM_TEXT_OK                        = 0;
+
+    // [100~300] 框架层预留, 勿用
+    ENM_TEXT_CMD_FORBIDDEN_BY_SERVER      = 100;  // 该协议被服务器禁止使用
+    ENM_TEXT_CS_PB_VERDIFF = 101; // cspb版本不一致
+    ENM_TEXT_ACC_LOGIN_SERVER_NOT_OPEN_FAIL = 102; // 服务器在准备中，尚未开放
+    ENM_TEXT_ACC_LOGIN_NOT_IN_WHITE_LIST    = 103; // 不在白名单中
+    ENM_TEXT_ACC_LOGIN_ACCOUNT_BAN          = 104; // 账号被封禁
+    ENM_TEXT_ACC_LOGIN_VERSION_NOT_MATCH    = 105; // 版本不匹配
+    ENM_TEXT_ACC_LOGIN_IP_NOT_ALLOW         = 106; // IP不允许登录
+    ENM_TEXT_ACC_LOGIN_ACCOUNT_DATA_FAIL    = 107; // 账号数据错误
+    ENM_TEXT_ACC_LOGIN_ACCOUNT_ONLINE       = 108; // 账号已经在别处登录
+    ENM_TEXT_ACC_LOGIN_ACCOUNT_EMPTY        = 109; // 账号为空
+    ENM_TEXT_ACC_LOGIN_ACCOUNT_PASSWD_ERR   = 110; // 密码错误
+    ENM_TEXT_ACC_LOGIN_ACCOUNT_PASSWD_EMPTY = 111; // 密码为空
+    ENM_TEXT_CREATE_ROLE_RET_NAME_EXIST            = 112; // 角色名已存在
+    ENM_TEXT_CREATE_ROLE_RET_INIT_ROLE_DATA_FAIL   = 113; // 角色数据初始化失败
+    ENM_TEXT_NOT_ACC_LOGIN                         = 114; // 非账号登录状态
+    ENM_TEXT_CREATE_ROLE_RET_INSERT_ROLE_DATA_FAIL = 115; // 插入角色数据失败
+    ENM_TEXT_ACC_LOGIN_REPEAT     = 116; // 重复登录，重复发登录协议
+    ENM_TEXT_ACC_LOGIN_ELSEWHERE  = 117; // 账号别处登录
+    ENM_TEXT_ROLELOGIN_SCENE_FAIL = 118; // 登录过程scene 创建player异常
+    ENM_TEXT_ACC_LOGIN_BAD_CLIENT_VERSION = 119; //客户端版本号不对
+    ENM_TEXT_ACC_ELSEWHERE_IN_LOGINING = 120;  // 登陆时发现其他人已经在登陆此帐号过程中且还未结束
+    ENM_TEXT_DB_ADDR_NOT_FOUND = 121;  // DbSvr 地址分配失败
+    ENM_TEXT_RPC_GET_ROLE_ID_ERROR = 122;  // 获取账号数据失败
+    ENM_TEXT_GET_FREE_SHM_PLAYER_ERROR = 123;  // 分配玩家共享内存失败
+    ENM_TEXT_RPC_GET_ROLE_DATA_ERROR = 124;  // 获取角色数据失败
+    ENM_TEXT_RPC_LOGIN_SCENE_ERROR = 125;  // player 登录场景失败
+    ENM_TEXT_RPC_RECONNECT_SCENE_ERROR = 126;  // player 重新登录场景失败
+    ENM_TEXT_ALLOC_SCENE_ADDR_ERROR = 127;  // 分配 SceneSvr 地址失败
+    ENM_TEXT_USERID_EMPTY = 128;  // userId 为空，无法路由
+    ENM_TEXT_ACC_LOGIN_NOT_QUEUE = 129; // 登录未经过排队
+    ENM_TEXT_ADD_PLAYER_TO_MGR_FAIL = 130;  // 添加 player 到管理器失败
+    ENM_TEXT_PLAYER_INIT_MODULES_FAIL = 131;  // player 初始化 modules 失败
+    ENM_TEXT_PLAYER_INIT_FROM_DB_FAIL = 132;  // player 从 db 数据初始化失败
+    ENM_TEXT_CACHE_ADDR_NOT_FOUND = 133;  // CacheSvr 地址分配失败
+    ENM_TEXT_RPC_CHECK_LOGIN_ERROR = 134; // 登录黑白名单 RPC 失败（超时/通信/返回异常）
+    ENM_TEXT_DB_INVALID_SERVER_VERSION = 135; // db服务器版本号太低
+    ENM_TEXT_DB_LOW_VERSION_ONLINE = 136; // 低version服务器在线
+    ENM_TEXT_LOGINSVR_RECOVERING = 137; // LoginSvr 路由恢复中，请稍后重试
+    ENM_TEXT_AUTH_ADDR_NOT_FOUND = 138; // 分配 AuthSvr 地址失败
+    ENM_TEXT_RPC_ACC_AUTH_ERROR = 139;  // 帐号认证失败
+    ENM_TEXT_LOGIN_ADDR_NOT_FOUND = 140; // 分配 LoginSvr 地址失败
+    ENM_TEXT_ACCOUNT_NOT_FOUND = 141; // 账号不存在（只读查询 roleId 未命中，不建号）
+    ENM_TEXT_PLAYER_KICKED = 142; // 服务器踢下线（GM / 停服 / 其它主动踢人）
+    ENM_TEXT_HOTUPDATE_ADDR_NOT_FOUND = 143; // 分配 HotupdateSvr 地址失败
+    ENM_TEXT_RPC_QUERY_PAK_KEY_ERROR = 144; // 查询资源解包密钥 RPC 失败（超时/通信/返回异常）
+    ENM_TEXT_ACC_LOGIN_ACCOUNT_TEMP_BAN = 145; // [已弃用，服务端不再产生] 原：账号因欠款被临时封禁，登录时弹出封禁提示+补款入口。欠款/拒付封号现由 SDK 在鉴权层拦截，枚举值保留仅为协议兼容
+    ENM_TEXT_NOT_LOGIN = 146; // 未登录状态下发送了需要登录的请求（通用码）
+    ENM_TEXT_PLAYER_LOADING = 147; // 离线 Player 已有一次加载在途，未就绪，调用方需自行排队重试
+    ENM_TEXT_BUSY = 148; // 当前请求过多 / 资源已达并发上限，请稍后重试
+    ENM_TEXT_ENTRY_WORLD_MISMATCH = 149; // 经 loginsvr 入口的请求自带的 world 与入口实例所在 world 不符，明确未处理，不可重试
+    ENM_TEXT_ENTRY_FORWARD_FAILED = 150; // loginsvr 入口转发给归属实例失败，未处理，可重试
+    ENM_TEXT_ANTI_CHEAT_KICK = 151; // 反作弊校验命中被踢下线（SC_Role_Logout.result；具体原因见 internal_error_code）
+
+    ENM_TEXT_FAIL      = 201; //  失败
+    ENM_TEXT_MONGO      = 202; //  mongo连不上
+    ENM_TEXT_MONGO_EXEC_FAIL      = 203; //  mongo操作失败
+    ENM_TEXT_MONGO_PARSE_FAIL      = 204; //  mongo解析失败
+    ENM_TEXT_NO_PLAYER_DATA      = 205; // 没有角色数据 //需要scene创建
+    ENM_TEXT_DATA_NOT_LOAD      = 206; // 数据还没加载
+    ENM_TEXT_PARAM_NOT_VALID      = 207; // 参数错误
+    ENM_TEXT_NOT_IN_WHITE_LIST      = 208; // 不在白名单中
+    ENM_TEXT_IN_BLACK_LIST      = 209; // 在黑名单中
+    ENM_TEXT_DEVICE_LOCK      = 210; // 设备锁
+    ENM_TEXT_EXECUTION_CONTEXT_FORBIDDEN = 211; // 当前 PlayerExecutionScope 执行上下文缺少所需能力，操作被门禁拒绝
+    ENM_TEXT_ROLE_CREATE_LIMIT      = 212; // 该服务器角色已满，无法创建新角色（world 新角色上限，见 dbsvr role_create_limit_spec.md）
+
+    //业务
+    ENM_TEXT_TABLE_NOT_FOUND               = 1015;
+    ENM_TEXT_PLAYER_CACACHE_ITEM_NOT_FOUND = 1016;
+    ENM_TEXT_PLAYER_NULL                   = 1017;
+    ENM_TEXT_EQUIP_NOT_THISTYPE   = 1029;
+    ENM_TEXT_ITEM_TYPE_MISMATCH   = 1031;
+    ENM_TEXT_STAMINA_NOT_ENOUGH   = 1032; // 体力不足（消耗量>当前量）
+    ENM_TEXT_STAMINA_RECOVER_MAX  = 1033; // 体力已上限（9999，不能再加了）
+    // 非法角色名。仅用于「昵称本身不合规」：敏感词检测不通过、显示长度非法。
+    // namesvr 占码链路 MUST NOT 使用本码 —— 敏感词检测排在占码之前，走到占码的名字必然已通过检测，
+    // 把占码失败呈现为「非法角色名」会让玩家误以为合法名字被拒，且使客服 / 日志无法区分
+    // 「玩家名字有问题」与「服务端有问题」。占码失败用 ENM_TEXT_NAME_ALLOC_BUSY /
+    // ENM_TEXT_NAME_SVC_UNAVAILABLE / ENM_TEXT_NAME_CODE_EXHAUSTED。
+    ENM_TEXT_ILLEGAL_ROLE_NAME    = 1035; // 非法角色名（仅敏感词 / 长度，占码链路禁用）
+    ENM_TEXT_WORD_CHECK_FAILED = 1042; // 您所输入的信息包含敏感词
+
+    // 道具系统错误码
+    ENM_TEXT_ITEM_LIMITTYPE_MAX   = 1018;
+    ENM_TEXT_ITEM_HOLD_MAX        = 1019; //道具达到最大数量
+    ENM_TEXT_ITEM_NOT_ENOUGH      = 1020; //道具不足
+    ENM_TEXT_ITEM_NO_USEHANDLER   = 1021; //道具没有使用效果
+    ENM_TEXT_PACKAGE_FULL         = 1022;
+    ENM_TEXT_PACKAGE_ILEGAL_SUB   = 1023;
+    ENM_TEXT_PACKAGE_ILEGAL_PARAM = 1024;
+    ENM_TEXT_PACKAGE_SUB_FAIL     = 1025;
+    ENM_TEXT_PACKAGE_NIL          = 1026;
+    ENM_TEXT_PACKAGE_ITEM_NIL     = 1027;
+    ENM_TEXT_PACKAGE_OP_FREEQUENT = 1028;
+    ENM_TEXT_ITEM_USE_TOO_MUCH    = 1040; //使用道具太多了
+    ENM_TEXT_ITEM_USE_ZERO        = 1041; //使用道具数量为0
+    ENM_TEXT_ITEM_CD              = 1060;//道具CD中
+    ENM_TEXT_ITEM_ADD_FAIL_TO_MAIL = 1070;//道具添加失败 进邮件
+    ENM_TEXT_ITEM_CFG_NOT_EXIST        = 1071; //道具配置不存在
+
+    ENM_TEXT_GENDER_PARAM_WRONG         = 1043; // 性别参数错误
+    ENM_TEXT_ROLE_NAME_SETTED           = 1044; // 角色名已设置
+    ENM_TEXT_ROLE_NAME_TOO_LONG         = 1045; // 角色名太长
+    ENM_TEXT_CHECK_TEXT_ILLEGAL         = 1046; // 文本不合规
+    ENM_TEXT_CHECK_EVENT_TYPE_NOT_EXIST = 1047; // 事件类型不存在
+    ENM_TEXT_ROLE_NAME_SAME             = 1048; // 两个角色名相同
+    ENM_TEXT_GENDER_SETTED              = 1049; // 性别已设置
+
+    // 改名(Rename) / 数字识别码
+    ENM_TEXT_RENAME_IN_COOLDOWN         = 1061; // 改名冷却中（回包带剩余秒数）
+    ENM_TEXT_RENAME_SAME_AS_CURRENT     = 1062; // 新昵称与当前昵称相同
+    ENM_TEXT_NAME_CODE_EXHAUSTED        = 1063; // 该昵称数字识别码已全部占满
+    ENM_TEXT_RENAME_IN_PROGRESS         = 1064; // 改名请求在途（in-flight）
+    // 占码临时失败：namesvr 已应答，但分配因存储层失败（Mongo 读写错误）未完成。可重试。
+    // 排障指向 namesvr 自身 / Mongo / 连接池。与 1066 的区别是「请求确实到达了 namesvr」。
+    ENM_TEXT_NAME_ALLOC_BUSY            = 1065; // 占码服务繁忙，可重试
+    // 占码服务不可用：namesvr 未应答（RPC 超时 / 不可达，回调 ret != 0 且响应体为空）。可重试。
+    // 排障指向网络 / NATS / 服务发现 / namesvr 进程存活。namesvr 卡死时捞不到它的日志，
+    // 故必须与 1065 分开，使 scenesvr 侧即可聚合出两类故障的分布。
+    ENM_TEXT_NAME_SVC_UNAVAILABLE       = 1066; // 占码服务不可用，可重试
+    // 名字本身不合规：ASCII 数字(0-9)个数超过 MAX_ROLE_NAME_DIGIT_COUNT。
+    // 只在占码之前的本地前置校验产出（创角起名与改名），占码链路 MUST NOT 使用本码。
+    ENM_TEXT_ROLE_NAME_TOO_MANY_DIGITS  = 1067; // 角色名中数字个数超过上限
+    // 文本敏感词检测（fence）没拿到判定（scenesvr 侧 RPC 超时，或 httpagent 不可达 / 未给判定），创角已改用默认名。
+    // 成功语义：只出现在 SC_Init_Role_Gender_And_Name 成功回包的 role_name_result / second_role_name_result，
+    // 表示该名字已被替换为默认名、创角成功；失败回包 MUST NOT 使用本码。
+    ENM_TEXT_TEXT_CHECK_TIMEOUT_USE_DEFAULT = 1068; // 文本检测超时，已改用默认名（创角成功）
+    // 文本敏感词检测（fence）没拿到判定（超时 / httpagent 不可达 / 未给判定），可重试。通用码：主名改名、副名改名、
+    // CS_Check_Text、名片签名修改共用。与「文本本身不合规」（ENM_TEXT_ILLEGAL_ROLE_NAME / ENM_TEXT_CHECK_TEXT_ILLEGAL /
+    // ENM_TEXT_PROFILE_INTRODUCTION_INVALID 等）区分：这是服务端的问题，不是玩家输入的问题。
+    ENM_TEXT_TEXT_CHECK_TIMEOUT     = 1069; // 文本检测超时 / 服务不可用，可重试
+    // 创角请求的 language_id 不在 S_RoleDefaultNameTable 中（含老客户端未带该字段 = 0）。
+    ENM_TEXT_INIT_NAME_LANGUAGE_INVALID = 1072; // 创角语言 ID 非法
+
+    ENM_TEXT_WRONG_PARAM                  = 1051;
+    ENM_TEXT_REDIS_OP_FAIL                = 1055;
+
+    // 采集物错误码
+    ENM_TEXT_COLLECTION_NO_DATA     = 1050; // 采集物数据不存在
+    ENM_TEXT_COLLECTION_ALREADY_OP  = 1052; // 采集物已经操作过了
+    ENM_TEXT_COLLECTION_COND_UNMEET = 1053; // 条件不满足
+    ENM_TEXT_COLLECTION_OP_ILEGAL   = 1054; // 非法操作
+    // ENM_TEXT_COLLECTION_NOT_UNLOCKED      = 1057; // 采集物未解锁
+    ENM_TEXT_COLLECTION_REQ_TOO_FREQUENT = 1058; // 请求采集物列表过于频繁
+    ENM_TEXT_COUNT_GROUP_LIMIT = 1059; // 限次组数量达到上限
+
+    // 1100~1199 角色相关错误码
+    ENM_TEXT_CHARACTER_EXP_FULL                          = 1100; // 经验已满
+    ENM_TEXT_CHARACTER_STAR_FULL                         = 1101; // 星级已满
+    ENM_TEXT_CHARACTER_NOT_EXIST                         = 1102; // 角色不存在
+    ENM_TEXT_CHARACTER_CANNOT_GROW                       = 1103; // 角色不可养成（如试用角色）
+    ENM_TEXT_CHARACTER_INVALID_TEAMID                    = 1104; // 非法编队ID
+    ENM_TEXT_CHARACTER_INVALID_TEAM_MEMBER_INDEX         = 1105; // 非法角色下标
+    ENM_TEXT_CHARACTER_TEAM_MEMBER_NO_SWITCH             = 1106; // 前台角色未切换（本来就是她）
+    ENM_TEXT_CHARACTER_TEAM_NO_SWITCH                    = 1107; // 队伍未切换
+    ENM_TEXT_CHARACTER_TEAM_CANNOT_SWITCH_NOW            = 1108; // 当前状态不可替换队伍
+    ENM_TEXT_CHARACTER_MEMBER_CANNOT_SWITCH_NOW          = 1109; // 当前状态不可切换角色
+    ENM_TEXT_CHARACTER_TEAM_CANNOT_MODIFY_NOW            = 1110; // 当前状态不可修改编队
+    ENM_TEXT_CHARACTER_NO_MEMBER_IN_TARGET_TEAM          = 1111; // 要切换的队伍里没有角色
+    ENM_TEXT_CHARACTER_CANNOT_CLEAR_MEMBERS_IN_MAIN_TEAM = 1112; // 使用中队伍不能清空全部角色
+    ENM_TEXT_CHARACTER_NOBODY_SIT_AT_INDEX               = 1113; // 编队的该位置没有角色
+    ENM_TEXT_CHARACTER_TEAM_NAME_TOO_LONG                = 1114; // 编队名字太长
+    ENM_TEXT_TEAM_EXP_FULL                               = 1115; // 冒险等级最大经验已满
+    ENM_TEXT_CHARACTER_LEVEL_LIMIT                       = 1116; // 角色等级不足
+    ENM_TEXT_CHARACTER_ALREADY_EXIST                     = 1117; // 角色已存在
+    ENM_TEXT_CHARACTER_TEAM_MEMBER_DUPLICATE             = 1118; // 编队角色有重复
+    ENM_TEXT_CHARACTER_TEAM_GEM_NOT_OWNED                = 1119; // 编队装配未拥有的宝石
+    ENM_TEXT_CHARACTER_TEAM_GEM_DUPLICATE                = 1120; // 编队装配重复的宝石
+    ENM_TEXT_CHARACTER_TEAM_GEM_COST_NOT_ENOUGH          = 1121; // 编队装配宝石cost不足
+    ENM_TEXT_CHARACTER_TEAM_GEM_NOT_EXIST                = 1122; // 宝石不存在
+    ENM_TEXT_CHARACTER_TEAM_GEM_ELEMENT_LIMIT            = 1123; // 宝石元素限制
+    ENM_TEXT_CHARACTER_TEAM_GEM_SIZE_NOT_MATCH           = 1124; // 角色和宝石数据数量不匹配
+    ENM_TEXT_CHARACTER_TEAM_GEM_STATE_INVALID            = 1125; // 宝石状态不合法
+    ENM_TEXT_CHARACTER_IS_ALIVE                          = 1126; // 角色存活中
+    ENM_TEXT_CHARACTER_TEAM_MEMBER_ALL_DEAD              = 1127; // 编队没有存活角色
+    ENM_TEXT_CHARACTER_IS_DEAD                           = 1128; // 角色已死亡
+    ENM_TEXT_CHARACTER_BREAK_NOT_REACHED                 = 1129; // 尚未突破到该等阶，不能领取该奖励
+    ENM_TEXT_CHARACTER_BREAK_REWARD_NONE                 = 1130; // 该突破等阶无配置奖励
+    ENM_TEXT_CHARACTER_BREAK_REWARD_ALREADY_CLAIMED      = 1131; // 该突破等阶奖励已领取
+    ENM_TEXT_CHARACTER_BREAK_LV_INVALID                  = 1132; // 突破等阶参数非法
+
+    // 1200~1299 任务系统错误码
+    ENM_TEXT_STEP_ID_INVALID       = 1200; // step id非法
+    ENM_TEXT_TASK_ID_INVALID       = 1201; // task id非法
+    ENM_TEXT_ACTION_NOT_PROCESSING = 1202; // action不在进行中
+    ENM_TEXT_ACTION_ID_NOT_FOUND   = 1203; // action id 不存在
+    ENM_TEXT_TASK_IS_FINISHED      = 1204; // 任务已经完成了
+    ENM_TEXT_TASK_IS_PROCESSING    = 1205; // 任务进行中
+    ENM_TEXT_TASK_ID_NOT_FOUND     = 1206; // task id 不存在
+    ENM_TEXT_TASK_NO_STEP          = 1207; // task没有设置step
+    ENM_TEXT_STEP_ID_NOT_FOUND     = 1208; // step id 不存在
+    ENM_TEXT_TASK_NOT_PROCESSING   = 1209; // task 没有进行中
+    ENM_TEXT_TASK_STEP_FAILED      = 1210; // step失败
+    ENM_TEXT_TASK_STEP_PROCESSING  = 1211; // step仍然进行中
+    ENM_TEXT_TASK_NOT_ACTIVATED    = 1212; // 任务未激活
+    ENM_TEXT_TASK_ALREADY_ACTIVATED = 1213; // 任务已激活
+    ENM_TEXT_TASK_CANNOT_ACTIVATE  = 1214; // 任务不可激活（非默认不激活的任务）
+    ENM_TEXT_TASK_CANNOT_RESET     = 1215; // 任务不可重置
+    ENM_TEXT_TASK_ACCEPT_FAILED                       = 1216; // 客户端主动接取失败
+    ENM_TEXT_TASK_ACCEPT_COND_NOT_FOUND               = 1217; // 接取条件ID不存在
+    ENM_TEXT_TASK_ACCEPT_COND_NOT_CLIENT_TYPE         = 1218; // 接取条件类型不允许由客户端上报
+    ENM_TEXT_TASK_ACCEPT_COND_NOT_IN_UNLOCKED_TASK    = 1219; // 接取条件不属于任何已解锁任务
+    ENM_TEXT_TASK_ACCEPT_COND_ALL_TASKS_ACCEPTED      = 1220; // 接取条件关联的任务均已接取
+    ENM_TEXT_TASK_REQ_REPEATED_SIZE_OVER_LIMIT        = 1221; // 客户端请求 repeated 字段超过长度上限
+    ENM_TEXT_TASK_ROLLBACK_NOOP                       = 1222; // 自回滚无进度无 timer，跳过全部回滚副作用
+    ENM_TEXT_TASK_TRACK_NOT_TRACKED                   = 1223; // 当前大世界没有追踪任务记录
+    ENM_TEXT_TASK_TRACK_TOD_CONF_NOT_FOUND            = 1224; // 追踪任务缺少锁定TOD的持久化配置
+    ENM_TEXT_TASK_TRACK_TOD_TIME_INVALID              = 1225; // 锁定时间不在TOD锁定区间内
+    ENM_TEXT_TASK_TRACK_TOD_STEP_INVALID              = 1226; // 当前步骤不在锁定步骤区间内
+    ENM_TEXT_TASK_TRACK_TOD_NOT_LOCKED                = 1227; // 未处于锁定状态，无法解锁
+    ENM_TEXT_TASK_TRACK_TOD_LOCKED                    = 1228; // 已锁定TOD，禁止设置时间
+    ENM_TEXT_TASK_TRACK_TOD_WEATHER_INVALID           = 1229; // 客户端天气与锁定TOD配置不匹配
+
+    // 1300~1400 通用错误码
+    ENM_TEXT_ARRAY_PUSH_FAIL = 1300; //在数组内添加元素失败(通常是因为到达数组最大值)
+    ENM_TEXT_POINT_NULL      = 1301; //某对象指针为空
+    ENM_MGR_NOT_FOUND        = 1302; //各种系统的mgr未找到
+    ENM_TEXT_INVALID_ARGS    = 1303; //参数错误
+    ENM_TEXT_BAD_ALLOC       = 1304; //内存分配失败
+
+    // 1500~1599 玩家进出地图错误码
+    ENM_TEXT_MAP_INST_NOT_FOUND   = 1500; //地图实例未找到
+    ENM_TEXT_MAP_CONF_NOT_FOUND   = 1501; //地图配置未找到
+    ENM_TEXT_MAP_CONDITION        = 1502; //地图进入条件不足
+    ENM_TEXT_MAP_PLAYER_COUNT_MAX = 1503; //地图人数达到上限
+    ENM_TEXT_MAP_LINE_NOT_FOUND   = 1504; //地图分线未找到
+    ENM_TEXT_SAVEPOINT_NOT_UNLOCKED = 1505; //存档点未解锁
+
+    // 1600~1650 副本相关
+    ENM_TEXT_DUNGEONS_COUNT_MAX     = 1600; //副本完成次数达到上限
+    ENM_TEXT_WORLD_LEVEL_NOT_ENOUGH = 1601; //世界等级不足
+    ENM_TEXT_DUNGEONS_FAIL          = 1602; //挑战失败
+    ENM_TEXT_DUNGEONS_TYPE_WRONG    = 1603; //副本类型错误
+    ENM_TEXT_DUNGEONS_IN            = 1604; //当前正在副本中
+    ENM_TEXT_DUNGEONS_NOT_IN        = 1605; //当前不在副本中
+    ENM_TEXT_DUNGEONS_GROUP_INVALID = 1606; // 副本组非法
+    ENM_TEXT_DUNGEONS_GROUP_CANNOT_UNLOCK = 1607; // 副本组不可解锁
+    ENM_TEXT_DUNGEONS_GROUP_ALREADY_UNLOCK = 1608; // 副本组早已解锁
+    ENM_TEXT_DUNGEONS_REWARD_PENDING_FULL  = 1609; // 待领取奖励已满，请先领取
+    ENM_TEXT_DUNGEONS_GROUP_REWARD_PENDING = 1610; // 同组副本有待领取奖励，请先领取
+    ENM_TEXT_DUNGEONS_SELECT_REWARD_NONE   = 1611; // 副本有奖励但未选奖
+    ENM_TEXT_DUNGEONS_SELECT_REWARD_INVALID = 1612; // 选奖dropId非法（不在列表，或无奖励却传非0）
+    ENM_TEXT_DUNGEONS_MULTI_REWARD_CONDITION_NOT_MET = 1613; // 多倍奖励条件未满足
+    ENM_TEXT_DUNGEONS_SWEEP_COUNT_NOT_ENOUGH = 1614; // 扫荡次数不足
+    ENM_TEXT_DUNGEONS_SWEEP_NOT_FIRST_PASS   = 1615; // 副本未通关，不能扫荡
+
+    // 1700~1799 技能相关
+    ENM_TEXT_SKILL_NOT_EXIST            = 1700; // 技能不存在
+    ENM_TEXT_SKILL_LEVEL_LIMIT          = 1701; // 技能等级已达上限
+    ENM_TEXT_SKILL_NOT_BELONG_CHARACTER = 1702; // 角色没有该技能
+    ENM_TEXT_TALENT_FULL                = 1703; // 天赋已满
+    ENM_TEXT_TALENT_NODE_INVALID        = 1704; // 天赋树节点不存在
+    ENM_TEXT_TALENT_CONTENT_INVALID     = 1705; // 天赋不存在
+    ENM_TEXT_TALENT_DUPLICATED          = 1706; // 天赋重复
+    ENM_TEXT_TALENT_PARENT_LOCKED       = 1707; // 天赋父级未全部解锁
+    ENM_TEXT_TALENT_ALREADY_UNLOCKED    = 1708; // 天赋已经解锁
+    ENM_TEXT_CHARACTER_NO_SKILLS        = 1709; // 角色没有技能列表
+    ENM_TEXT_TALENT_MAX_LEVEL           = 1710; // 天赋已达最大等级
+    ENM_TEXT_TALENT_BREAK_LEVEL_LIMIT   = 1711; // 角色突破等级不足
+    // 1800~1899 sdk相关
+    ENM_TEXT_SDK_SIGN_WRONG         = 1800; // sdk签名错误
+    ENM_TEXT_SDK_GOODS_TIME_INVALID = 1801; // 商品不在有效期
+    ENM_TEXT_SDK_GOODS_NOT_FOUND    = 1802; // 商品不存在
+    ENM_TEXT_SDK_GOODS_PRICE_WRONG  = 1803; // 商品价格错误
+    ENM_TEXT_SDK_PARAMS_WRONG       = 1804; // sdk参数解析错误
+    ENM_TEXT_SDK_LOGIN_TOKEN_WRONG  = 1805; // sdk登录token错误
+    ENM_TEXT_SDK_ACCOUNT_CHANGED    = 1806; // 中台账号变更(注销/解绑/封禁/换绑)被踢下线
+
+    // 1900~1999 BUFF相关
+    ENM_TEXT_BUFF_FULL       = 1900; // buff已满
+    ENM_TEXT_BUFF_NOT_EXIST  = 1901; // buff不存在
+    ENM_TEXT_BUFF_INVALID    = 1902; // buff找不到配置
+    ENM_TEXT_BUFF_DUPLICATED = 1903; // buff重复
+    ENM_TEXT_BUFF_EXPIRED    = 1904; // buff已过期
+
+    // 2000~2099 液银生物相关
+    ENM_TEXT_SILVER_CREATURE_NOT_FOUND                  = 2001; // 液银生物不存在
+    ENM_TEXT_SILVER_CREATURE_ADD_FAIL                   = 2002; // 液银生物添加失败
+    ENM_TEXT_SILVER_CREATURE_NO_CAN_CLAIM_REWARD        = 2003; // 没有可领取奖励
+
+    // 2100~2199 商店相关
+    ENM_TEXT_MONEY_INVALID_TYPE        = 2100; // 货币类型错误
+    ENM_TEXT_MONEY_INVALID_NUM         = 2101; // 货币数量错误
+    ENM_TEXT_MONEY_NOT_ENOUGH          = 2102; // 货币不足
+    ENM_TEXT_SHOP_NOT_EXSIT            = 2110; // 商店不存在
+    ENM_TEXT_SHOP_INVALID_TYPE         = 2111; // 商店类型错误
+    ENM_TEXT_SHOP_GOODS_NOT_EXSIT      = 2112; // 商品不存在
+    ENM_TEXT_SHOP_GOODS_NOT_ENOUGH     = 2113; // 商品存量不足
+    ENM_TEXT_SHOP_GOODS_PAY_TYPE_ERROR = 2114; // 付款类型错误
+    ENM_TEXT_SHOP_INVALID_BOUGHT_NUM   = 2115; // 购买数量记录错误
+    ENM_TEXT_SHOP_GOODS_LIST_CD_ERROR  = 2116; // 商品列表请求频率错误
+    ENM_TEXT_SHOP_GOODS_NOT_STARTED    = 2117; // 商品未开始销售
+    ENM_TEXT_SHOP_GOODS_ALREADY_ENDED  = 2118; // 商品已结束销售
+    ENM_TEXT_SHOP_GOODS_PRECOND_NOT_MET = 2119; // 商品前置条件未满足
+
+    // 2200~2299 成就相关
+    ENM_TEXT_ACHIEVEMENT_NOT_FOUND        = 2200; // 成就不存在
+    ENM_TEXT_ACHIEVEMENT_NOT_FINISHED     = 2201; // 成就未完成
+    ENM_TEXT_ACHIEVEMENT_ALREADY_REWARD   = 2202; // 成就已领取奖励
+    ENM_TEXT_ACHIEVEMENT_REWARD_NOT_FOUND = 2203; // 成就奖励不存在
+    ENM_TEXT_ACHIEVEMENT_CAN_NOT_JUDGE    = 2204; // 客户端不能决定成就进度
+    ENM_TEXT_ACHIEVEMENT_ALREADY_FINISHED = 2205; // 成就已经完成
+    ENM_TEXT_NOT_UNLOCK                   = 2206; // 未解锁
+    ENM_TEXT_ACHIEVEMENT_MAX_COUNT        = 2207; // 成就数量已达上限
+    ENM_TEXT_ACHIEVEMENT_INVALID_EVENT    = 2208; // 事件无效
+    ENM_TEXT_SYSTEM_DISABLED_BY_ADMIN     = 2209; // 该子项被运营功能禁用
+
+    // 2300~2399 房地产相关
+    ENM_TEXT_HOUSE_NOT_UNLOCK          = 2300; // 房子未解锁
+    ENM_TEXT_HOUSE_ALREADY_OWN         = 2301; // 房子已拥有
+    ENM_TEXT_HOUSE_NOT_EXIST           = 2302; // 房子不存在
+    ENM_TEXT_HOUSE_NOT_ENOUGH_CURRENCY = 2303; // 房子购买货币不足
+    ENM_TEXT_HOUSE_NO_INCOME             = 2304; // 房子产出为空, 无法领取产出
+    ENM_TEXT_CENTRAL_HOUSE_NOT_OPEN = 2305; // 核心房子未开业
+    ENM_TEXT_HOUSE_ALREADY_OPEN = 2306; // 房子已开业
+    ENM_TEXT_HOUSE_NOT_BUY = 2307; // 房子未购买
+    ENM_TEXT_HOUSE_SURROUND_CANNOT_UPGRADE = 2308; // 周边房子不能升级
+    ENM_TEXT_HOUSE_NOT_OPEN = 2309; // 房子未开业
+    ENM_TEXT_HOUSE_ALREADY_UNLOCKED = 2310; // 房子已解锁
+    ENM_TEXT_HOUSE_CANNOT_UNLOCK_BY_RANGE = 2311; // 房子不能通过范围解锁
+    ENM_TEXT_HOUSE_CANNOT_UNLOCK_RANGE_OUT = 2312; // 房子不在解锁范围
+    ENM_TEXT_HOUSE_ATTR_NOT_ENOUGH = 2313; // 房子属性不足
+    ENM_TEXT_CHARACTER_ALREADY_DISPATCHED = 2314; // 角色已派遣到其他房子
+    ENM_TEXT_CHARACTER_IDENTITY_INVALID = 2315; // 角色身份不符合派遣要求
+    ENM_TEXT_CHARACTER_ELEMENT_INVALID = 2316; // 角色元素不符合派遣要求
+    ENM_TEXT_HOUSE_NO_DISPATCH_CHAR = 2317; // 房子没有派遣角色
+    ENM_TEXT_HOUSE_DISPATCH_BUILDING_LIMIT = 2318; // 房子派遣建筑数量超过上限
+    ENM_TEXT_HOUSE_LEVEL_MAX = 2319; // 房子等级已达上限
+    ENM_TEXT_HOUSE_INVALID_CHARUID = 2320; // 角色不存在
+    ENM_TEXT_HOUSE_TARGET_GROUP_NOT_FINISHED = 2321; // 房子目标组未完成
+    ENM_TEXT_HOUSE_TARGET_GROUP_ALREADY_CLAIMED = 2322; // 房子目标组已领取奖励
+    ENM_TEXT_HOUSE_INCOME_CD = 2323; // 房子收入领取cd
+    ENM_TEXT_HOUSE_SHOP_CURRENCY_NOT_ENOUGH = 2324; // 房子商店货币不足
+    ENM_TEXT_HOUSE_SHOP_GOODS_NOT_EXIST = 2325; // 房子商店商品不存在
+    ENM_TEXT_HOUSE_SHOP_GOODS_BUY_CNT_NOT_ENOUGH = 2326; // 房子商店商品购买次数不足
+    ENM_TEXT_HOUSE_CANT_DISPATCH = 2327; // 周边房子不能派遣角色
+    ENM_TEXT_HOUSE_DISPATCH_CHAR_CANT_CLAIM = 2328; // 房子派遣角色不能领取奖励
+    ENM_TEXT_HOUSE_BATCH_DISPATCH_EMPTY = 2329; // 批量派遣列表为空
+    ENM_TEXT_HOUSE_SHOP_GOODS_ALREADY_BOUGHT = 2330; // 房子商店商品已购买
+    ENM_TEXT_HOUSE_SYS_LEVEL_NOT_ENOUGH = 2331; // 房产系统等级不足，无法升级到目标等级
+    ENM_TEXT_HOUSE_FRAGMENT_LIST_FULL = 2332; // 房产线索累积列表已满，无法新增
+    ENM_TEXT_HOUSE_NOT_INTERIOR = 2333; // 非内景房产（house_id 非 HouseType_Interior，不支持内景入驻）
+    ENM_TEXT_HOUSE_INTERIOR_RESIDENT_FULL = 2334; // 内景房产入驻居民已满
+    ENM_TEXT_HOUSE_HOUSEKEEPER_NOT_RESIDENT = 2335; // 管家不在入驻居民列表中
+    ENM_TEXT_HOUSE_INTERIOR_INTIMACY_NOT_ENOUGH = 2336; // 入驻角色亲密度等级不足
+    ENM_TEXT_HOUSE_INTERIOR_GENDER_LIMIT = 2337; // 入驻角色性别与房内居民不一致
+
+    // 2400~2499 抽卡相关
+    ENM_TEXT_NULL_POOL_DATA    = 2400; // 卡池不存在，或者卡池过期
+    ENM_TEXT_GACHA_COST_ERR    = 2401; // 抽卡消耗数量不足
+    ENM_TEXT_GACHA_REWARDS_GET = 2402; // 该卡池该奖励已领取
+    ENM_TEXT_GACHA_TIME_ERR    = 2403; // 卡池时间错误
+    ENM_TEXT_GACHA_DAILY_LIMIT = 2404; // 卡池今日抽卡次数已达上限
+    ENM_TEXT_GACHA_DROP_ERR    = 2405; // 卡池掉落失败
+    ENM_TEXT_GACHA_REBATE_ERR      = 2406; // 卡池返利条件不足
+    ENM_TEXT_GACHA_SELF_SELECT_ERR = 2407; // 卡池累计自选条件错误
+    ENM_TEXT_GACHA_NEWBIE_CLOSED   = 2408; // 新手卡池已达最大抽数,已关闭
+    ENM_TEXT_GACHA_TASK_GUIDE_LOCKED = 2409; // 新手引导步骤中,只能抽引导卡池
+
+    // 2500~2599 月卡相关
+    ENM_TEXT_MONTH_CARD_ID_INVALID  = 2500; // 月卡id错误
+    ENM_TEXT_MONTH_CARD_DAY_UPLIMIT = 2501; // 月卡天数上限
+
+    // 2600~2699 专武相关
+    ENM_TEXT_MOTIVE_ALEARY_EQUIPED       = 2600; // 专武已装备
+    ENM_TEXT_MOTIVE_UID_INVALID          = 2601; // 专武uid错误
+    ENM_TEXT_MOTIVE_LEVEL_ALEARY_REACHED = 2602; // 专武等级已经为目标等级
+    ENM_TEXT_MOTIVE_LEVEL_REACHED_MAX    = 2603; // 专武等级已经达到最大等级
+    ENM_TEXT_MOTIVE_REFINE_MAX           = 2604; // 专武升阶等级已经达到最大
+    ENM_TEXT_MOTIVE_EQUIPED              = 2605; // 专武已装备
+    ENM_TEXT_MOTIVE_REPEAT               = 2606; // 专武uid重复
+    ENM_TEXT_MOTIVE_LOCKED               = 2607; // 专武未解锁
+    ENM_TEXT_MOTIVE_DECOMPOSE_SSR        = 2608; // 专武SSR禁止分解
+    ENM_TEXT_MOTIVE_DECOMPOSE_DEVELOPED  = 2609; // 养成过的专武禁止分解
+    ENM_TEXT_MOTIVE_DECOMPOSE_SOUVENIR   = 2610; // 纪念卡专武禁止分解
+    ENM_TEXT_MOTIVE_SOUVENIR_CANNOT_COST = 2611; // 纪念卡专武不可作为养成材料
+
+    ENM_TEXT_MOTIVE_LEVELUP_USE_SELF     = 2620; // 专武升级不能使用自己
+    ENM_TEXT_MOTIVE_LEVELUP_ITEM_INVALID = 2621; // 专武升级材料无效
+    ENM_TEXT_MOTIVE_CONF_INVALID         = 2622; // 专武升级配置无效
+    ENM_TEXT_MOTIVE_NEED_BREAK           = 2623; // 专武升级需要先突破
+    ENM_TEXT_MOTIVE_LEVELUP_CANNOT       = 2624; // 专武不能升级
+    ENM_TEXT_MOTIVE_LEVELUP_MONEY_NOT_ENOUGH = 2625; // 专武升级货币不足
+    ENM_TEXT_MOTIVE_LEVELUP_COST_ITEM_FAILED = 2626; // 专武升级扣除道具失败
+    ENM_TEXT_MOTIVE_LEVELUP_COST_MONEY_FAILED = 2627; // 专武升级扣除货币失败
+    ENM_TEXT_MOTIVE_LEVELUP_COST_MOTIVE_FAILED = 2628; // 专武升级扣除专武失败
+    
+    ENM_TEXT_MOTIVE_BREAK_REACHED_MAX    = 2640; // 专武突破已经达到最大等级
+    ENM_TEXT_MOTIVE_NEED_LEVEL_UP        = 2641; // 专武突破需要先升级
+    ENM_TEXT_MOTIVE_BREAK_NEED_WORLD_LEVEL = 2642; // 专武突破世界等级不足
+    ENM_TEXT_MOTIVE_BREAK_MONEY_NOT_ENOUGH = 2643; // 专武突破货币不足
+    ENM_TEXT_MOTIVE_BREAK_ITEM_NOT_ENOUGH  = 2644; // 专武突破材料不足
+    ENM_TEXT_MOTIVE_BREAK_COST_ITEM_FAILED = 2645; // 专武突破扣除道具失败
+    ENM_TEXT_MOTIVE_BREAK_COST_MONEY_FAILED = 2646; // 专武突破扣除货币失败
+    ENM_TEXT_MOTIVE_SKIN_NOT_MATCH       = 2650; // 皮肤不存在或不属于该专武
+    ENM_TEXT_MOTIVE_SKIN_NOT_UNLOCK      = 2651; // 通用皮肤未解锁（不在解锁池中）
+    ENM_TEXT_MOTIVE_SKIN_BREAK_NOT_ENOUGH = 2652; // 专属皮肤突破等阶未达上限
+
+    // 2700~2799 直充相关
+    ENM_TEXT_CHARGE_GOODS_LIST_CD_ERROR = 2700; // 直充商品列表请求频率错误
+    ENM_TEXT_CHARGE_GOODS_ORDER_CD_ERROR = 2701; // 直充商品购买请求频率错误
+    ENM_TEXT_GIFT_GOODS_NOT_EXSIT = 2702; // 礼包商品不存在
+    ENM_TEXT_GIFT_GOODS_NOT_ENOUGH = 2703; // 礼包商品存量不足
+    // chargesvr 订单落地 / 发货状态更新结果码（成功统一复用 ENM_TEXT_OK = 0）
+    ENM_TEXT_CHARGE_INVALID_PARAM       = 2704; // 充值参数非法
+    ENM_TEXT_CHARGE_INTERNAL            = 2705; // 内部错误（落库失败等）
+    ENM_TEXT_CHARGE_ORDER_STATE         = 2706; // 订单状态错误
+    ENM_TEXT_CHARGE_ORDER_NOT_FOUND     = 2707; // 订单不存在
+    ENM_TEXT_CHARGE_CHANNEL_INVALID     = 2708; // 渠道非法
+    ENM_TEXT_CHARGE_REGION_INVALID      = 2709; // 区域非法
+    ENM_TEXT_CHARGE_PROVIDER_NOT_FOUND  = 2710; // 支付系统未注册
+    ENM_TEXT_CHARGE_PRICE_TIER_INVALID  = 2711; // 价格档位非法
+    ENM_TEXT_CHARGE_PRICE_NOT_FOUND     = 2712; // 价格不存在
+    ENM_TEXT_MONEY_CHARGE_PRODUCT_NOT_FOUND = 2713; // 货币充值档位配置不存在
+    ENM_TEXT_MONEY_CHARGE_CONF_INVALID      = 2714; // 货币充值配置非法：数量越界或道具缺失
+    ENM_TEXT_CHARGE_ORDER_LANDING_FAILED    = 2715; // 订单落地失败且无业务码可透传（RPC 传输层失败）
+    ENM_TEXT_CHARGE_REVOKE_NOT_IMPLEMENTED  = 2716; // 该付费类型尚未实现扣回/恢复
+    ENM_TEXT_STORE_NOT_PURCHASABLE         = 2717; // 商城商品不可购买（通用：下架/条件不满足/限购等兜底，不细分原因）
+    ENM_TEXT_CHARGE_REBATE_NO_NEED = 2718; // 充值返利无需处理（无记录/已过期/已结算）
+    ENM_TEXT_CHARGE_CURRENCY_INVALID = 2719; // 客户端上报的货币类型格式非法
+    ENM_TEXT_CHARGE_PRICE_FORMAT_INVALID = 2720; // 客户端上报的价格文本格式非法
+    ENM_TEXT_CHARGE_DISCOUNT_NOT_IN_WINDOW = 2721; // 按折扣chargeid下单时，当前不在该商品的折扣时间窗口内
+    // 网页商城（sdksvr -> loginsvr -> scenesvr）入口专属：sdksvr 据此区分「可重试」与「不要重试」
+    ENM_TEXT_CHARGE_WEB_ROLE_NOT_READY = 2722; // 角色数据未就绪（对象不存在或离线加载尚未完成），可重试
+    ENM_TEXT_CHARGE_WEB_ROLE_UID_MISSING = 2723; // 角色 user_id 未回填（改动前创建的存量角色），等回填
+    ENM_TEXT_CHARGE_WEB_SDK_UID_MISMATCH = 2724; // 请求的 sdk_uid 与角色 user_id 不一致
+    ENM_TEXT_CHARGE_WEB_QUANTITY_UNSUPPORTED = 2725; // 该付费类型不支持一次购买多份（quantity > 1）
+    // 结果未知：订单**可能**已在 chargesvr 落地（如 loginsvr->scenesvr / scenesvr->chargesvr 的 RPC
+    // 传输层失败）。调用方**不得自动重试**，否则会生成第二张订单（本链路刻意不做幂等）
+    ENM_TEXT_CHARGE_WEB_RESULT_UNKNOWN = 2726;
+    // 发货失败（SC_Charge_Finish.result 专用的通用失败码，具体原因只写服务端日志）：订单未推进，下次登录会重放
+    ENM_TEXT_CHARGE_DELIVER_FAILED = 2727;
+
+    // 2800~2899 通缉令相关
+    ENM_TEXT_WANTED_IS_IN_WANTED   = 2800;//当前正处于一场通缉令当中
+    ENM_TEXT_WANTED_NOT_IN_WANTED   = 2801;//当前不在通缉令当中
+    ENM_TEXT_WANTED_MAX_STEP    = 2802;//已经是最大步骤
+    ENM_TEXT_WANTED_EXCHANGE_WRONG_STATUS    = 2803;//步骤状态不允许体力兑换
+    ENM_TEXT_WANTED_EXCHANGE_REPEATED    = 2804;//该步骤体力奖励已经兑换
+    ENM_TEXT_WANTED_STEP_WRONG_AWARD    = 2805;//当前步骤中没有该奖励
+    ENM_TEXT_WANTED_BIONICS_REPLACE_ID_NOT_EXIST = 2806;//不存在
+
+    ENM_TEXT_WANTED_ADVENTURE_ALREADY_EXISTS = 2807;//奇遇已存在
+    ENM_TEXT_WANTED_ADVENTURE_NOT_EXISTS = 2808;//奇遇不存在
+    ENM_TEXT_WANTED_ADVENTURE_CONTENT_INVALID = 2809;//奇遇内容无效
+    ENM_TEXT_WANTED_ADVENTURE_OPTION_INVALID = 2810;//奇遇选项无效
+    ENM_TEXT_WANTED_ADVENTURE_NOT_COMPLETE = 2819;//奇遇未完成
+
+    ENM_TEXT_WANTED_STAMINA_ALREADY_EXISTS = 2811;//体力兑换已存在
+    ENM_TEXT_WANTED_STAMINA_NOT_EXISTS = 2812;//体力兑换不存在
+
+    ENM_TEXT_WANTED_SHOP_ALREADY_EXISTS = 2813;//商店已存在
+    ENM_TEXT_WANTED_SHOP_NOT_EXISTS = 2814;//商店不存在
+    ENM_TEXT_WANTED_SHOP_GOODS_COUNT_NOT_ENOUGH = 2815;//商店商品数量不足
+    ENM_TEXT_WANTED_SHOP_GOODS_NOT_EXISTS = 2816;//商店商品不存在
+    ENM_TEXT_WANTED_SHOP_MONEY_NOT_ENOUGH = 2817;//商店货币不足
+    ENM_TEXT_WANTED_BLESS_REPEATED = 2830;//祝福重复
+    ENM_TEXT_WANTED_RELIC_REPEATED = 2831;//遗物重复
+    ENM_TEXT_WANTED_RELIC_NOT_EXISTS = 2832;//遗物不存在
+
+    ENM_TEXT_WANTED_RECOVER_ALREADY_EXISTS = 2833;//恢复玩法已存在
+    ENM_TEXT_WANTED_RECOVER_NOT_EXISTS = 2834;//恢复玩法不存在
+    ENM_TEXT_WANTED_RECOVER_FINISHED = 2835;//恢复玩法已完成
+
+    ENM_TEXT_WANTED_REVIVE_ALREADY_EXISTS = 2836;//复活玩法已存在
+    ENM_TEXT_WANTED_REVIVE_NOT_EXISTS = 2837;//复活玩法不存在
+    ENM_TEXT_WANTED_REVIVE_FINISHED = 2838;//复活玩法已完成
+    ENM_TEXT_WANTED_REVIVE_ALL_FAILED = 2839;//复活全部失败(货币不足或者角色没死)
+
+    ENM_TEXT_WANTED_EFFECT_ALREADY_EXISTS = 2850;//效果已存在
+    ENM_TEXT_WANTED_EFFECT_NOT_EXISTS = 2851;//效果不存在
+
+    ENM_TEXT_WANTED_GEM_NOT_EXIST = 2860;//宝石不存在
+    ENM_TEXT_WANTED_GEM_CONF_INVALID = 2861;//宝石配置无效
+    ENM_TEXT_WANTED_GEM_EVOLVE_INVALID = 2862;//宝石进阶条件不满足
+    ENM_TEXT_WANTED_GEM_CANNOT_EVOLVE = 2863;//宝石不能进阶
+    ENM_TEXT_WANTED_GEM_CANNOT_MERGE = 2864;//宝石不能合成
+    ENM_TEXT_WANTED_GEM_MERGE_INVALID = 2865;//宝石合成条件不满足
+
+    ENM_TEXT_WANTED_NPC_NOT_EXIST = 2870;//肉鸽NPC不存在
+    ENM_TEXT_WANTED_NPC_NOT_UNLOCK = 2871;//肉鸽NPC未解锁
+    ENM_TEXT_WANTED_STEP_NOT_FINISH = 2872;//当前步骤未完成
+    ENM_TEXT_WANTED_NPC_NOT_INTERACT = 2873;//NPC不能交互
+    ENM_TEXT_WANTED_SELECT_AWARD_PENDING = 2874;//本步仍有未领三选一，拒绝传送
+
+    ENM_TEXT_WANTED_AWARD_NOT_FOUND = 2880;//三选一奖励未找到
+    ENM_TEXT_WANTED_AWARD_REFRESH_FAILED = 2881;//三选一奖励刷新失败
+    ENM_TEXT_WANTED_COIN_NOT_ENOUGH = 2882;//通缉令代币不足
+    ENM_TEXT_WANTED_CREDIT_CLAIMED_FULL = 2883;//周积分奖励领取列表已满
+
+    // 2900~2999 战斗相关
+    ENM_TEXT_BATTLE_ALEARDY_EXIST       = 2900; // 已经在战斗状态中
+    ENM_TEXT_BATTLE_TYPE_INVALID        = 2901; // 战斗类型无效
+    ENM_TEXT_BATTLE_ID_INVALID          = 2902; // 战斗id无效
+    ENM_TEXT_BATTLE_STATE_NOT_MATCH     = 2903; // 战斗状态不匹配
+    ENM_TEXT_BATTLE_STATE_FORBID        = 2904; // 战斗状态禁止该功能
+    ENM_TEXT_BATTLE_PASS_TIME_TOO_SHORT = 2905; // 战斗时间过短
+    ENM_TEXT_BATTLE_DATA_NOT_EXIST      = 2906; // 配表数据不存在
+    ENM_TEXT_BATTLE_DATA_QUERY_TOO_MANY = 2907; // 单次查询配表数据的 ID 条数超上限
+    ENM_TEXT_BATTLE_DATA_CLEAR_TOO_MANY = 2908; // 单次清理战斗数据登记的 battle_key 条数超上限
+    ENM_TEXT_BATTLE_CONTEXT_NOT_EXIST   = 2909; // 玩法上下文不存在（play_data 非法）
+    ENM_TEXT_BATTLE_CONTEXT_NOT_OPEN    = 2910; // 玩法当前不可开启
+    ENM_TEXT_BATTLE_CONTEXT_MONSTER_INVALID = 2911; // 请求怪物列表为空或不在配表 monster_list 内
+    ENM_TEXT_BATTLE_CONTEXT_ATTR_INVALID    = 2912; // 请求属性列表为空或不在配表 attr_id_list 内
+    ENM_TEXT_BATTLE_CONTEXT_INVALID         = 2913; // 请求与服务端状态不一致（非法请求）
+
+    // 3000~3099 传送点相关
+    ENM_TEXT_TELEPORT_ALREADY_UNLOCK            = 3000; // 传送点已经解锁
+    ENM_TEXT_TELEPORT_NOT_EXIST                 = 3001; // 传送点不存在
+    ENM_TEXT_TELEPORT_MAPID_INVALID             = 3002; // 解锁传送点mapid不合法
+    ENM_TEXT_TELEPORT_POS_RANGE_INVALID         = 3003; // 玩家不在传送点坐标范围内
+    ENM_TEXT_TELEPORT_UNLOCK_FAILED             = 3004; // 解锁失败,解锁传送点已经到数组上限
+    ENM_TEXT_TELEPORT_NOT_UNLOCKED              = 3005; // 传送点未解锁
+
+    // 3100~3199 每日活跃相关
+    ENM_TEXT_DAILY_MISSION_ID_INVALID           = 3100; // 每日活跃任务目标不存在
+    ENM_TEXT_DAILY_MISSION_ID_NOT_FINISH      = 3101; // 每日活跃任务目标未完成
+    ENM_TEXT_DAILY_MISSION_ID_HAS_CLAIMED     = 3102; // 每日活跃任务目标已领取活跃点
+    ENM_TEXT_DAILY_MISSION_REWARD_ID_INVALID    = 3103; // 每日活跃任务奖励id错误
+    ENM_TEXT_DAILY_MISSION_REWARD_NOT_FOUND     = 3104; // 每日活跃任务奖励未找到
+
+    //3200~3299 签到活动相关
+    ENM_TEXT_NOT_SIGNIN_ACTIVITY                    = 3200; // 不是签到活动
+    ENM_TEXT_SIGNIN_ACTIVITY_NOT_OPENTIME           = 3201; // 不在活动开放时间
+    ENM_TEXT_SIGNIN_ACTIVITY_NOT_UNLOCKED           = 3202; // 活动未解锁
+    ENM_TEXT_SIGNIN_ACTIVITY_CANNOT_CLAIM_REWARD    = 3203; // 不能领取奖励
+    ENM_TEXT_SIGNIN_ACTIVITY_REWARD_INVALID         = 3204; // 奖励无效
+    ENM_TEXT_SIGNIN_ACTIVITY_ID_INVALID             = 3205; // 活动ID无效
+
+    /************** 新定义的活动类型 *************/
+
+    // 3300~3399 区域进度相关
+    ENM_TEXT_SUB_REGION_NO_AVAILABLE_REWARDS = 3300; // 没有可领取的奖励
+    ENM_TEXT_WIND_ROAD_NOT_FOUND             = 3301; // 风道配置不存在
+    ENM_TEXT_WIND_ROAD_ALREADY_UNLOCKED      = 3302; // 风道已解锁
+    ENM_TEXT_WIND_ROAD_NOT_COST_UNLOCK       = 3303; // 风道不可通过花货币主动解锁
+    ENM_TEXT_WIND_ROAD_SUB_REGION_LOCKED     = 3304; // 风道所属子区域未解锁
+
+    // 3400~3499 教程相关
+    ENM_TEXT_GUIDE_ID_NOT_UNLOCKED             = 3400; // 教程id未解锁
+    
+    // 3500~3599 角色升级/突破
+    ENM_TEXT_CHARACTER_LEVEL_UP_ITEMS_EMPTY             = 3500; // 升级经验道具为空
+    ENM_TEXT_CHARACTER_LEVEL_UP_CONF_INVALID            = 3501; // 找不到配置信息
+    ENM_TEXT_CHARACTER_LEVEL_UP_MAX_LIMIT               = 3502; // 角色等级已达上限
+    ENM_TEXT_CHARACTER_LEVEL_UP_NEED_BREAK              = 3503; // 角色需要突破才能继续升级
+    ENM_TEXT_CHARACTER_LEVEL_UP_ITEM_INVALID            = 3504; // 升级经验道具不合法
+    ENM_TEXT_CHARACTER_LEVEL_UP_FAILED                  = 3505; // 角色升级失败
+    ENM_TEXT_CHARACTER_LEVEL_UP_COST_ITEM_FAILED        = 3506; // 扣除升级经验道具失败
+    ENM_TEXT_CHARACTER_LEVEL_UP_COST_MONEY_FAILED       = 3507; // 扣除货币失败
+
+    ENM_TEXT_CHARACTER_LEVEL_BREAK_CONF_INVALID           = 3550; // 找不到突破配置信息
+    ENM_TEXT_CHARACTER_LEVEL_BREAK_NEED_LEVEL_UP          = 3551; // 角色等级不足
+    ENM_TEXT_CHARACTER_LEVEL_BREAK_LEVEL_MAX_LIMIT        = 3552; // 角色已达等级上限
+    ENM_TEXT_CHARACTER_LEVEL_BREAK_NEED_WORLD_LEVEL       = 3553; // 角色世界等级不足
+    ENM_TEXT_CHARACTER_LEVEL_BREAK_MONEY_NOT_ENOUGH       = 3554; // 角色突破所需货币不足
+    ENM_TEXT_CHARACTER_LEVEL_BREAK_COST_ITEM_FAILED       = 3555; // 扣除突破道具失败 
+    ENM_TEXT_CHARACTER_LEVEL_BREAK_COST_MONEY_FAILED      = 3556; // 扣除突破货币失败
+
+    // 3560~3569 角色皮肤相关
+    ENM_TEXT_CHARACTER_SKIN_NOT_EXIST        = 3560; // 皮肤不存在或不属于该角色
+    ENM_TEXT_CHARACTER_SKIN_NOT_UNLOCK       = 3561; // 皮肤未解锁
+    ENM_TEXT_CHARACTER_SKIN_ALREADY_UNLOCKED = 3562; // 皮肤已解锁
+    ENM_TEXT_CHARACTER_SKIN_FULL             = 3563; // 已解锁角色皮肤数量已达上限
+
+    // 3600~3699 战令相关
+    ENM_TEXT_BATTLE_PASS_NOT_EXIST                        = 3600; //战令不存在
+    ENM_TEXT_BATTLE_PASS_LEVEL_AWARD                      = 3601; //战令等级奖励已领取
+    ENM_TEXT_BATTLE_PASS_NOT_OPEN                         = 3602; //战令不在开启时间
+
+    // 3700~3799 赛马相关
+    ENM_TEXT_HORSE_TRACK_NOT_UNLOCKED = 3700; // 赛道未解锁
+    ENM_TEXT_HORSE_TRACK_NOT_JOINED = 3701; // 赛道未加入
+    ENM_TEXT_HORSE_RACING_FAILED = 3702; // 竞速失败
+    ENM_TEXT_HORSE_TRACK_NOT_FOUND = 3703; // 赛道不存在
+    ENM_TEXT_HORSE_TRACK_NOT_NORMAL = 3704; // 赛道不是普通赛道
+    ENM_TEXT_HORSE_CHARACTER_BANNED = 3705; // 角色被禁用
+
+    // 3800~3899 活动中心
+    ENM_TEXT_ACTIVITY_ID_INVALID = 3800;                // 活动id无效
+    ENM_TEXT_ACTIVITY_NOT_OPEN_TIME = 3801;             // 活动未在开放时间
+    ENM_TEXT_ACTIVITY_SHOW_LEVEL_NOT_REACHED = 3802;    // 玩家未达到活动显示等级
+    ENM_TEXT_ACTIVITY_NOT_UNLOCKABLE = 3803;            // 活动不能解锁
+    ENM_TEXT_ACTIVITY_CLOSED_BY_GM = 3804;              // GM已经关闭活动
+    ENM_TEXT_ACTIVITY_NOT_VISIBALE = 3805;              // 活动不可见
+    ENM_TEXT_ACTIVITY_CONFIG_NOT_FOUND = 3806;          // 未找到活动配置
+
+    // 3900~3999邮件相关
+    ENM_TEXT_MAIL_ATTACHMENT_ALREADY_RECV = 3900;  // 附件已经领取过了
+    ENM_TEXT_MAIL_NOT_FOUND = 3901;                // 邮件不存在或已失效
+    ENM_TEXT_MAIL_NOT_OPEN = 3902;                 // 未读邮件不可领取附件（mailsvr 侧短路，不打扰 scene）
+    ENM_TEXT_MAIL_DEL_PROTECTED = 3903;            // 删除保护命中：未读 / 有未领附件 / 源查不到（一封都不可删见 3911）
+    ENM_TEXT_MAIL_SCENE_UNREACHABLE = 3904;        // 代路由不到玩家所在 scene（离线 / 寻址失败 / RPC 超时），领取无副作用
+    ENM_TEXT_MAIL_DUP_BIZ_KEY = 3905;              // biz_key 命中幂等短路，非错误，调用方按成功处理
+    ENM_TEXT_MAIL_PARTIAL_CLAIMED = 3906;          // 领取时有邮件没入包，背包满了。
+    ENM_TEXT_MAIL_ATTACHMENT_EMPTY = 3907;         // 没有可领附件（单封无附件，或一键领取时整个邮箱无可领）
+    ENM_TEXT_MAIL_ALREADY_READ = 3908;             // 这封本来就是已读（非错误，客户端无需处理）
+    ENM_TEXT_MAIL_SNAPSHOT_NOT_READY = 3909;       // 全局邮件快照未就绪（mailsvr 启动期空窗），可重试
+    ENM_TEXT_MAIL_GRANT_FAILED = 3910;             // scene 侧预检通过后发放事务仍失败（guard 登记 / 入包），不变式破坏，需人工介入
+    ENM_TEXT_MAIL_NO_DELETABLE = 3911;             // 一键删已读：没有符合可删条件的邮件（含邮箱本就为空）
+    ENM_TEXT_MAIL_SOURCE_MISSING = 3912;           // 投递时邮件的源查不到（模板配表行缺失 / 全局邮件尚未同步到），服务端数据问题
+    ENM_TEXT_MAIL_NOT_SHOWING = 3913;              // 全局邮件当前不在投放期（未开始 / 已下架 / 已过期），SS 内部
+    ENM_TEXT_MAIL_TARGET_MISMATCH = 3914;          // 全局邮件的投放目标不含该玩家（world / 定向名单不匹配），SS 内部
+    ENM_TEXT_MAIL_REGION_MISMATCH = 3915;          // 模板邮件与本服 Region 不匹配（正常门控，非错误），SS 内部
+    ENM_TEXT_MAIL_CHANNEL_MISMATCH = 3916;         // 全局邮件的平台渠道白名单不含玩家当前渠道（正常门控，非错误），SS 内部
+    ENM_TEXT_MAIL_SVR_UNREACHABLE = 3917;          // scene 请求 mailsvr 失败（不可达 / 超时），可重试
+
+    // 4000~4099 物品合成相关
+    ENM_TEXT_COMPOSE_RECIPE_NOT_FOUND                     = 4000; // 配方不存在
+    ENM_TEXT_COMPOSE_RECIPE_NOT_UNLOCKED                  = 4001; // 配方未解锁
+    ENM_TEXT_COMPOSE_COST_NOT_FOUND                       = 4002; // 消耗组配置不存在
+    ENM_TEXT_COMPOSE_COST_MISMATCH                        = 4003; // 消耗组配置不匹配
+    ENM_TEXT_COMPOSE_INVALID_ITEM                         = 4004; // 无效的材料道具
+    ENM_TEXT_COMPOSE_ITEM_NOT_ENOUGH                      = 4005; // 材料道具不足
+    ENM_TEXT_COMPOSE_MONEY_NOT_ENOUGH                     = 4006; // 货币不足
+    ENM_TEXT_COMPOSE_ITEM_COUNT_MISMATCH                  = 4007; // 材料道具数量不匹配
+    ENM_TEXT_COMPOSE_ITEM_ID_INVALID                      = 4008; // 材料道具ID无效
+    ENM_TEXT_COMPOSE_LIMIT_GROUP_NOT_ENOUGH               = 4009; // 合成限次组不足
+    ENM_TEXT_COMPOSE_RECIPE_ALREADY_UNLOCKED              = 4010; // 配方已解锁（含默认解锁配方）
+    ENM_TEXT_COMPOSE_RECIPE_LIST_FULL                     = 4011; // 已解锁配方列表已满
+    ENM_TEXT_COMPOSE_TIMES_INVALID                        = 4012; // 合成次数无效（为 0）
+    
+    // 4100~4200 核心收集品错误码
+    ENM_TEXT_URBAN_MEMORY_INVALID_PARAM = 4100;        // 参数非法
+    ENM_TEXT_URBAN_MEMORY_CONFIG_NOT_FOUND = 4101;      // 配置不存在
+    ENM_TEXT_URBAN_MEMORY_ALREADY_OBSERVED = 4102;      // 已经观察过
+    ENM_TEXT_URBAN_MEMORY_CONDITION_NOT_MET = 4103;     // 条件不满足
+    ENM_TEXT_URBAN_MEMORY_ITEM_NOT_ENOUGH = 4104;       // 物品不足
+    ENM_TEXT_URBAN_MEMORY_INVALID_REGION = 4105;        // 非法的区域ID
+    ENM_TEXT_URBAN_MEMORY_INVALID_LEVEL = 4106;         // 非法的等级
+    ENM_TEXT_URBAN_MEMORY_REWARD_ALREADY_CLAIMED = 4107;// 奖励已领取
+    ENM_TEXT_URBAN_MEMORY_LEVEL_NOT_REACHED = 4108;     // 等级未达到
+    ENM_TEXT_URBAN_MEMORY_BOOK_NOT_FOUND = 4109;        // 书籍不存在
+    ENM_TEXT_URBAN_MEMORY_NOT_BOOK_ITEM = 4110;         // 不是书籍类型物品
+    ENM_TEXT_URBAN_MEMORY_SUBMIT_ITEM_INVALID = 4111;   // 提交物品非法
+    ENM_TEXT_URBAN_MEMORY_OBSERVE_STATE_INVALID = 4112; // 观察状态非法
+    ENM_TEXT_URBAN_MEMORY_NO_REWARD_TO_CLAIM = 4113;    // 没有可领取的奖励
+    ENM_TEXT_URBAN_MEMORY_BAG_FULL = 4114;              // 背包空间不足
+
+    // 4200~4270 新手历程相关
+    ENM_TEXT_NEWBIE_REWARD_ALREADY_CLAIMED   = 4200; // 新手奖励已领取
+    ENM_TEXT_NEWBIE_STAGE_NOT_COMPLETED      = 4201; // 新手阶段未全部完成
+    ENM_TEXT_NEWBIE_STAGE_NOT_UNLOCKED       = 4202; // 新手阶段未解锁
+    ENM_TEXT_NEWBIE_UNLOCK_CONDITION_NOT_MET = 4203; // 新手解锁条件未满足
+    ENM_TEXT_NEWBIE_NOT_FINISHED             = 4204; // 新手历程未完成
+    ENM_TEXT_NEWBIE_EVENT_REWARD_ALREADY_CLAIMED = 4205; // 新手事件奖励已领取
+
+    // 4270~4299 进度事件系统
+    ENM_TEXT_PROGRESS_EVENT_ID_INVALID           = 4270; // 进度事件ID无效
+    ENM_TEXT_PROGRESS_EVENT_NOT_CLIENT_JUDGE    = 4271; // 进度事件不能由客户端判断
+    ENM_TEXT_PROGRESS_EVENT_ARGS_INVALID        = 4272; // 进度事件参数无效
+    // 4300~4399 装备相关
+    ENM_TEXT_EQUIP_NOT_EXIST               = 4300; // 装备不存在
+    ENM_TEXT_EQUIP_ALREADY_EQUIPED         = 4301; // 装备已装备
+    ENM_TEXT_EQUIP_NOT_EQUIPED             = 4302; // 装备未装备
+    ENM_TEXT_EQUIP_MAX_COUNT                = 4303; // 装备空间不足
+    ENM_TEXT_EQUIP_NOT_BELONG_TO_CHARACTER = 4304; // 装备不属于该角色
+    ENM_TEXT_EQUIP_LOCK_STATUS_WRONG     = 4305; // 装备锁定状态错误
+    ENM_TEXT_EQUIP_ONLY_MAIN_EQUIP_CAN_REFINE = 4306; // 只有核心装备可以精炼
+    ENM_TEXT_EQUIP_REFINE_CANNOT_COST_SELF = 4307; // 精炼时不允许使用自身
+    ENM_TEXT_EQUIP_REFINE_COST_ONLY_SAME_EQUIP = 4308; // 精炼时只能使用同名装备
+    ENM_TEXT_EQUIP_REFINE_COST_EQUIP_IS_WEARING = 4309; // 精炼时被消耗的装备是被穿戴状态
+    ENM_TEXT_EQUIP_REFINE_COST_EQUIP_IS_LOCK = 4310; // 精炼时被消耗的装备是被锁定状态
+    ENM_TEXT_EQUIP_REFINE_ITEM_COUNT_EXCEED = 4311; // 精炼时使用的道具数量超过配置上限
+    ENM_TEXT_EQUIP_REFINE_ITEM_NOT_ENOUGH = 4312; // 精炼时使用的道具不足
+    ENM_TEXT_EQUIP_REFINE_NUM_EXCEED_REST_COUNT = 4313; // 精炼次数超过剩余次数
+    ENM_TEXT_EQUIP_REFINE_MONEY_NOT_ENOUGH = 4314; // 精炼时货币不足
+    ENM_TEXT_EQUIP_ENCHANT_INVALID_CHARACTER = 4315; // 定向附魔的角色无效
+    ENM_TEXT_EQUIP_ENCHANT_ITEM_NOT_ENOUGH = 4316; // 附魔时使用的道具不足
+    ENM_TEXT_EQUIP_DIRECTIONAL_ENCHANT_ITEM_NOT_ENOUGH = 4317; // 定向附魔时使用的道具不足
+    ENM_TEXT_EQUIP_ENCHANT_MONEY_NOT_ENOUGH = 4318; // 附魔时货币不足
+    ENM_TEXT_EQUIP_LEVEL_NOT_ENOUGH = 4319; // 角色等级不足，无法穿戴该装备
+    ENM_TEXT_EQUIP_REFINE_COST_EQUIP_DUPLICATE = 4320; // 精炼时消耗装备uid重复
+    ENM_TEXT_EQUIP_DECOMPOSE_EQUIP_DUPLICATE = 4321; // 分解时装备uid重复
+    ENM_TEXT_EQUIP_REFINE_COST_SUB_EQUIP_NOT_MATCH = 4322; // 普通装备精炼消耗要求同套装+同稀有度+同等级
+
+    // 4400~4499 深渊相关
+    ENM_TEXT_ABYSS_NOT_EXIST          = 4400; // 深渊不存在
+    ENM_TEXT_ABYSS_LAYER_NOT_UNLOCKED = 4401; // 深渊层数未解锁
+    ENM_TEXT_ABYSS_LAYER_NOT_EXIST    = 4402; // 深渊层数不存在
+    ENM_TEXT_ABYSS_NOT_UNLOCKED       = 4403; // 深渊未解锁
+    ENM_TEXT_ABYSS_ROOM_NOT_EXIST     = 4404; // 深渊房间不存在
+    ENM_TEXT_ABYSS_ROOM_NOT_UNLOCKED  = 4405; // 深渊房间未解锁
+    ENM_TEXT_ABYSS_STAR_AWARD_ALL     = 4406; // 深渊星级奖励已全部领取
+    ENM_TEXT_ABYSS_MAX_COUNT         = 4407; // 深渊数量已达上限
+    ENM_TEXT_ABYSS_NOT_START       = 4408; // 当前没有进行中的深渊
+    ENM_TEXT_ABYSS_LAYER_NOT_FINISH = 4409; //当前层并没有通关(还有房间没完成)
+
+    // 4500~4599 分解系统相关
+    ENM_TEXT_DECOMPOSE_COUNT_EXCEED = 4500; // 分解数量超过上限
+
+    // 4600~4699 好感度相关
+    ENM_TEXT_AFFINITY_INVALID_CHARUID = 4600; // 无效的char uid
+    ENM_TEXT_AFFINITY_INVALID_ASSISTANT_POS = 4601; // 无效的助手位置
+    ENM_TEXT_AFFINITY_NOT_ENOUGH_GIFT_CNT = 4602; // 礼物次数不足
+    ENM_TEXT_AFFINITY_NOT_ENOUGH_TOTAL_GIFT_CNT = 4603; // 总礼物次数不足
+    ENM_TEXT_AFFINITY_ALREADY_CLAIMED = 4604; // 奖励已领取
+    ENM_TEXT_AFFINITY_LEAD_CHARUID = 4605; // 无效的char uid 这是男女主角
+    ENM_TEXT_AFFINITY_STAGE_MAX_LEVEL = 4606; // 好感度阶段已达上限
+    ENM_TEXT_AFFINITY_GIFT_CHARACTER_LIMITED = 4607; // 该礼物不能赠送给此角色
+    ENM_TEXT_AFFINITY_INVITE_LOCATION_INVALID = 4608; // 邀约地点不存在或不属于该角色
+    ENM_TEXT_AFFINITY_INVITE_LOCATION_LOCKED = 4609; // 邀约地点未解锁
+    ENM_TEXT_AFFINITY_INVITE_NOT_ENOUGH_CNT = 4610; // 今日邀约次数不足
+    ENM_TEXT_AFFINITY_ROLLBACK_TASK_TOO_FREQUENT = 4611; // 同游回滚任务请求过于频繁
+
+    // 4700~4799 杂项小功能集合相关
+    ENM_TEXT_MINI_EXCHANGE_NOT_VALID = 4700; //道具兑换没有该配方
+    ENM_TEXT_MINI_INTERACT_STATE_INSERT_FAILED = 4701; // 交互状态插入失败
+    ENM_TEXT_MINI_INTERACT_STATE_UPDATE_FAILED = 4702; // 交互状态更新失败
+    ENM_TEXT_MINI_INTERACT_STATE_NOT_FOUND = 4703; // 交互状态未找到
+    ENM_TEXT_MINI_STAMINA_EXCHANGE_NOT_VALID = 4704; // 钻石体力兑换：配置不存在
+    ENM_TEXT_MINI_STAMINA_EXCHANGE_COST_NOT_FOUND = 4705; // 钻石体力兑换：找不到当前次数对应的消耗档位
+    ENM_TEXT_MINI_STAMINA_EXCHANGE_NOT_SUPPORTED = 4706; // 钻石体力兑换：尚未支持的体力类型
+    ENM_TEXT_MINI_MONTHLY_CARD_REWARD_NOT_ELIGIBLE = 4707; // 大月卡+小月卡联合奖励：未同时持有大月卡与小月卡
+    ENM_TEXT_MINI_MONTHLY_CARD_REWARD_ALREADY_CLAIMED = 4708; // 大月卡+小月卡联合奖励：已领取，不可重复领取
+    ENM_TEXT_MINI_MONTHLY_CARD_REWARD_NOT_OPEN = 4709; // 大月卡+小月卡联合奖励：不在活动开放时间内
+    ENM_TEXT_TEXT_MASK_INSERT_FAILED = 4710; // TextMaskId 保存失败（已达到数量上限）
+    ENM_TEXT_TEXT_MASK_ID_INVALID = 4711; // TextMaskId 非法（id 为 0 或不在配表中）
+
+    // 4800~4899 Condition条件相关
+    ENM_TEXT_CONDITION_CHECK_FAILED = 4800; // 条件配置检查失败
+    ENM_TEXT_CONDITION_KEY_EXISTS = 4801; // 条件key已存在
+    ENM_TEXT_CONDITION_CANNOT_FOUND_DUNGEONS = 4802; // 没有找到对应的副本
+
+    // 4900~4999 Function功能相关
+    ENM_TEXT_FUNCTION_CHECK_FAILED = 4900; // 功能配置检查失败
+    ENM_TEXT_FUNCTION_KEY_EXISTS = 4901; // 功能key已存在
+    ENM_TEXT_FUNCTION_CANNOT_FOUND_DUNGEONS = 4902; // 没有找到对应的副本
+
+    // 5000~5099 奖励相关
+    ENM_TEXT_REWARD_GET_METHOD_NOT_EXISTS = 5001; // 指定领取方式的奖励不存在
+    ENM_TEXT_REWARD_EXISTS = 5002; // 奖励已存在
+    ENM_TEXT_REWARD_GET_METHOD_INVALID = 5003; // 奖励的领取方式非法
+    ENM_TEXT_REWARD_BUSINESS_TYPE_INVALID = 5004; // 奖励的业务类型非法
+    ENM_TEXT_REWARD_NOT_EXISTS = 5005; // 奖励不存在
+
+    // 5100~5199 肉鸽天赋树相关
+    ENM_TEXT_WANTED_TALENT_NOT_UNLOCK = 5100; //天赋树未解锁
+    ENM_TEXT_WANTED_TALENT_NODE_NOT_UNLOCK = 5101; //天赋树节点未解锁
+    ENM_TEXT_WANTED_TALENT_POINT_NOT_ENOUGH = 5102; //天赋点不足
+    ENM_TEXT_WANTED_TALENT_NODE_UNLOCK = 5103; //天赋树节点已解锁
+    ENM_TEXT_WANTED_TALENT_EXIST = 5104; //天赋树已经存在
+    
+    // 5200~5299 案件相关
+    ENM_TEXT_CASE_NOT_EXIST = 5200; // 案件不存在
+    ENM_TEXT_CASE_CONF_NOT_FOUND = 5201; // 案件配置不存在
+    ENM_TEXT_CASE_NOT_DEDUCTION = 5202; // 案件不是推理案件
+    ENM_TEXT_CASE_STAGE_NOT_FOUND = 5203; // 案件阶段不存在
+    ENM_TEXT_CASE_STAGE_CONF_INVALID = 5204; // 案件阶段配置错误
+    ENM_TEXT_CASE_STAGE_CONF_NOT_FOUND = 5205; // 案件阶段配置不存在
+    ENM_TEXT_CASE_CANNOT_PUBLISH = 5206; // 案件不能公布
+    ENM_TEXT_CASE_CANNOT_BACK = 5207; // 案件不能回溯
+    ENM_TEXT_CASE_ALREADY_PUBLISHED = 5208; // 案件已公布
+    ENM_TEXT_CASE_CLUE_NOT_EXIST = 5209; // 线索不存在
+    ENM_TEXT_CASE_CLUE_ALREADY_PUT = 5210; // 线索已放置
+    ENM_TEXT_CASE_EVIDENCE_NOT_EXIST = 5211; // 证物不存在
+    ENM_TEXT_CASE_EVIDENCE_ALREADY_DECRYPTED = 5212; // 证物已经解密过
+    ENM_TEXT_CASE_NOT_FINISHED = 5213; // 案件未完成
+    ENM_TEXT_CASE_NO_REWARD = 5214; // 案件无奖励配置
+    ENM_TEXT_CASE_REWARD_ALREADY_CLAIMED = 5215; // 案件奖励已领取
+    ENM_TEXT_CASE_CLUE_NODE_CONFLICT = 5216; // 线索节点冲突
+    ENM_TEXT_CASE_CLUE_NOT_PUT = 5217; // 线索未放置
+    ENM_TEXT_CASE_CLUE_CANNOT_UNPUT = 5218; // 线索不满足撤下条件
+    ENM_TEXT_CASE_VIDEO_PLAYID_INVALID = 5219; // 演出视频 playid 非法
+    ENM_TEXT_CASE_VIDEO_PLAYED_FULL = 5220; // 案件已播放演出视频记录已满
+
+    // 5300~5399 命座
+    ENM_TEXT_CONSTELLATION_POINT_ALREADY_ACTIVE = 5300; // 命座已激活
+    ENM_TEXT_CONSTELLATION_PRE_POINT_NOT_ACTIVE = 5301; // 前置命座未激活
+
+    // 5400~5499 信鸽
+    ENM_TEXT_LETTER_NOT_EXIST = 5400; // 信件不存在
+    ENM_TEXT_LETTER_NOT_RECV = 5401; // 信件未收到
+    ENM_TEXT_LETTER_ALREADY_RECV = 5402; // 信件已经收到
+    ENM_TEXT_LETTER_ALREADY_READ = 5403; // 信件已经阅读
+    ENM_TEXT_LETTER_ALREADY_REPLIED = 5404; // 信件已经回复
+    ENM_TEXT_LETTER_ALREADY_REWARD = 5405; // 信件奖励已经领取
+    ENM_TEXT_LETTER_NOT_ALLOW_ITEM = 5406; // 信件不允许提交物品
+    ENM_TEXT_LETTER_COMMIT_ITEM_NOT_ENOUGH = 5407; // 信件提交物品不足
+    ENM_TEXT_LETTER_SEND_FAILED = 5408; // 信件发送失败
+    ENM_TEXT_LETTER_IN_DELAY = 5409; // 信件处于发送延迟中(不可见)
+    ENM_TEXT_LETTER_OPTION_NOT_EXIST = 5410; // 信件选项不存在
+    ENM_TEXT_LETTER_OPTION_TYPE_INVALID = 5411; // 信件选项类型非法
+    ENM_TEXT_LETTER_COMMIT_ITEM_CNT_OVER = 5412; // 信件提交物品数量超过上限
+    ENM_TEXT_LETTER_COMMIT_ITEM_EMPTY = 5413; // 信件提交物品数量为空
+    ENM_TEXT_LETTER_COMMIT_ITEM_NOT_GIFT = 5414; // 信件提交物品非礼物
+    ENM_TEXT_LETTER_NOT_REPLIED = 5415; // 信件未回复
+    ENM_TEXT_LETTER_NOT_EXIST_REWARD = 5416; // 信件未配置奖励
+    
+    // 5500~5599 通缉令
+    ENM_TEXT_HUNT_BOARD_NOT_FOUND = 5500; // 告示板不存在
+    ENM_TEXT_HUNT_BOARD_CONF_NOT_FOUND = 5501; //告示板配置不存在
+    ENM_TEXT_HUNT_BOARD_COLUMN_NOT_FOUND = 5502; // 栏位不存在
+    ENM_TEXT_HUNT_BOARD_COLUMN_CONF_NOT_FOUND = 5503; // 栏位配置不存在
+    ENM_TEXT_HUNT_BOARD_COLUMN_STATUS_INVALID = 5504; // 栏位状态不对
+    ENM_TEXT_HUNT_BOARD_SPEED_UP_COUNT_INVALID = 5505; // 加速次数非法
+    ENM_TEXT_HUNT_ENTRY_NOT_FOUND = 5506;   // 通缉令没发现
+    ENM_TEXT_HUNT_ENTRY_STATUS_INVALID = 5507; // 通缉令状态不太
+    ENM_TEXT_HUNT_NODE_STATUS_INVALID = 5508; // 通缉令Node不对
+    ENM_TEXT_HUNT_STAGE_NOT_FOUND = 5509; // 通缉令阶段不存在
+    ENM_TEXT_HUNT_STAGE_PROGRESS_NOT_ENOUGH = 5510; // 通缉令阶段进度不足
+    ENM_TEXT_HUNT_STAGE_ALREADY_UNLOCKED = 5511; // 通缉令阶段已解锁
+    ENM_TEXT_HUNT_ALREADY_COMPLETED = 5512; // 通缉令已完成
+    ENM_TEXT_HUNT_CONFIG_NOT_FOUND = 5513; // 通缉令配置不存在
+    ENM_TEXT_HUNT_NODE_NOT_FOUND = 5514; // 通缉令节点不存在
+
+    // 5600~5699 解锁系统相关
+    ENM_TEXT_UNLOCK_FEATURE_NOT_UNLOCKED = 5600; // 解锁功能未解锁
+    ENM_TEXT_UNLOCK_FEATURE_ALREADY_READ = 5601; // 解锁功能已读
+    ENM_TEXT_UNLOCK_FEATURE_DATA_NOT_FOUND = 5602; // 解锁功能数据不存在
+
+    // 5700~5719 任务活动相关
+    ENM_TEXT_TASK_ACTIVITY_TASK_ID_INVALID        = 5700; // 任务活动任务ID无效
+    ENM_TEXT_TASK_ACTIVITY_TASK_NOT_FINISHED      = 5701; // 任务活动任务未完成
+    ENM_TEXT_TASK_ACTIVITY_REWARD_ALREADY_CLAIMED = 5702; // 任务活动奖励已领取
+    ENM_TEXT_TASK_ACTIVITY_NO_CLAIMABLE_TASK      = 5703; // 任务活动没有可领取的任务
+
+    // 内景房产任务手册 [5750, 5800)
+    ENM_TEXT_INTERIOR_TASK_NOT_FOUND              = 5750; // 内景任务不存在
+    ENM_TEXT_INTERIOR_TASK_NOT_FINISHED           = 5751; // 内景任务未完成
+    ENM_TEXT_INTERIOR_TASK_ALREADY_CLAIMED        = 5752; // 内景任务奖励已领取
+    ENM_TEXT_INTERIOR_CHAPTER_NOT_FOUND           = 5753; // 内景章节不存在
+    ENM_TEXT_INTERIOR_CHAPTER_MILESTONE_NOT_FOUND = 5754; // 内景章节里程碑档位不存在
+    ENM_TEXT_INTERIOR_CHAPTER_PROGRESS_NOT_ENOUGH = 5755; // 内景章节进度不足
+    ENM_TEXT_INTERIOR_CHAPTER_ALREADY_CLAIMED     = 5756; // 内景章节里程碑奖励已领取
+
+    // Balatro 小丑牌 [5800, 5900)
+    ENM_TEXT_BALATRO_RUN_ALREADY_ACTIVE       = 5800; // 已有进行中的对局
+    ENM_TEXT_BALATRO_RUN_NOT_ACTIVE           = 5801; // 无进行中的对局
+    ENM_TEXT_BALATRO_RUN_NOT_OVER             = 5802; // 对局未结束
+    ENM_TEXT_BALATRO_WRONG_BLIND_STATUS       = 5803; // 盲注状态不正确
+    ENM_TEXT_BALATRO_INVALID_LEVEL            = 5804; // 关卡配置不存在
+    ENM_TEXT_BALATRO_NOT_ENOUGH_GOLD          = 5805; // 金币不足
+    ENM_TEXT_BALATRO_ITEM_ALREADY_SOLD        = 5806; // 商品已售出
+    ENM_TEXT_BALATRO_INVALID_ITEM_INDEX       = 5807; // 商品索引越界
+    ENM_TEXT_BALATRO_ITEM_NOT_FOUND           = 5808; // 道具不存在或不足
+    ENM_TEXT_BALATRO_INVENTORY_FULL           = 5809; // 道具槽位已满
+    ENM_TEXT_BALATRO_PREV_LEVEL_NOT_PASSED    = 5810; // 前置关卡未通关
+    ENM_TEXT_BALATRO_INTEL_LEVEL_NOT_ENOUGH   = 5811; // 情报中心等级不足
+    ENM_TEXT_BALATRO_REPEATED_CLAIM_EXCEED    = 5812; // 复刷奖励领取数量超过配置上限
+    ENM_TEXT_BALATRO_WRONG_RUN_STATUS         = 5813; // 对局状态不匹配（如非 HELL_GATEWAY 时调用 HellContinue）
+    ENM_TEXT_BALATRO_CHARACTER_NOT_UNLOCKED   = 5814; // 角色未解锁（情报中心等级不足或前置关卡未通过）
+    ENM_TEXT_BALATRO_CHARACTER_NOT_OPEN       = 5815; // 角色当前版本未开放（IsOpen=false）
+    ENM_TEXT_BALATRO_ITEM_ETERNAL             = 5816; // 永恒道具不可出售
+
+    // [5900, 6000) 情报中心
+    ENM_TEXT_INTEL_RISK_NOT_ENOUGH               = 5900; // 风险值不足
+    ENM_TEXT_INTEL_RISK_EXCEED_LIMIT             = 5901; // 风险值超过储存上限
+    ENM_TEXT_INTEL_FAVORITE_FULL                 = 5902; // 收藏列表已满
+    ENM_TEXT_INTEL_LEVEL_MAX                     = 5903; // 情报等级已满级
+    ENM_TEXT_INTEL_UPGRADE_CONDITION_NOT_MET     = 5904; // 升级条件不足
+    ENM_TEXT_INTEL_COLLECT_CD                    = 5905; // 情报收益领取冷却中
+
+    // [6000, 6100) 咖啡店
+    ENM_TEXT_COFFEE_STAGE_NOT_CLEARED            = 6000; // 咖啡关卡未通关
+    ENM_TEXT_COFFEE_REPLAY_NO_PENDING            = 6001; // 咖啡无可领取的重复奖励
+
+    // [6100, 6200) 战斗校验（battle_verify）：CS_Battle_Log_Report 上报回包错误码，逐类区分便于联调排查
+    ENM_TEXT_BATTLE_VERIFY_NOT_RUNNING            = 6100; // 未处于战斗校验会话中（未入战 / 已结束）
+    ENM_TEXT_BATTLE_VERIFY_BATTLE_UID_MISMATCH    = 6101; // 上报 battle_uid 与当前会话不一致
+    ENM_TEXT_BATTLE_VERIFY_SEGMENT_ID_INVALID     = 6102; // 段号非法（segment_id=0）
+    ENM_TEXT_BATTLE_VERIFY_SEGMENT_OUT_OF_ORDER   = 6103; // 段号超前乱序（跳段，会产生缺口）
+    ENM_TEXT_BATTLE_VERIFY_FRAME_RANGE_INVALID    = 6104; // 帧范围非法（start_frame > end_frame）
+    ENM_TEXT_BATTLE_VERIFY_EVENT_TYPE_INVALID     = 6105; // 段内含未知事件类型
+    ENM_TEXT_BATTLE_VERIFY_EVENTS_OVERSIZE        = 6106; // events 条数超 max_events（拒整段）
+    ENM_TEXT_BATTLE_VERIFY_DB_WRITE_FAILED        = 6107; // 落库失败（Send2DbSvr 返回非 0）；服务端未推进游标，客户端应重发同段（唯一需重发的码）
+    ENM_TEXT_BATTLE_VERIFY_SEGMENT_DUPLICATE      = 6108; // 段号重复（segment_id < 期望，已收过，不重复落库；约定客户端不因错误码重发）
+    ENM_TEXT_BATTLE_VERIFY_EVENT_PAYLOAD_OVERSIZE = 6109; // 单事件变长负载超上限（character_attrib_deltas 组/条、attack_hit targets、add_affix atoms）
+    ENM_TEXT_BATTLE_VERIFY_STATE_ACTOR_OVERSIZE   = 6110; // state 角色/怪物数超上限（characters / monsters）
+    ENM_TEXT_BATTLE_VERIFY_STATE_ATTRIB_OVERSIZE  = 6111; // state 单角色/单怪属性条数超上限（attrib_data）
+    ENM_TEXT_BATTLE_VERIFY_REPORT_DISABLED        = 6112; // 已废弃：战斗校验上报总开关已下线（客户端必须上报）；号码保留不回收 
+    ENM_TEXT_BATTLE_VERIFY_LOG_MISSING            = 6113; // 出战被拒：本场一条战斗日志都没收到（客户端须先上报再请求出战；脚本/GM 可关 GMBattleVerifyLeaveGate）
+
+    // [6200, 6250) 玩家等级奖励（player_level_reward）
+    ENM_TEXT_PLAYER_LEVEL_REWARD_NO_CLAIMABLE    = 6200; // 无可领取的奖励节点（未达成 / 已全部领取）
+    ENM_TEXT_PLAYER_LEVEL_REWARD_CLAIM_OVERFLOW  = 6201; // claimed 容量预检失败（不变式破坏：claimed+待领取 > MAX，正常不可达）
+
+    // [6202, 6205) 图鉴（compendium）收集奖励领取
+    ENM_TEXT_COMPENDIUM_AWARD_NOT_REACH           = 6202; // 收集进度未达标，不可领取
+    ENM_TEXT_COMPENDIUM_AWARD_ALREADY_CLAIMED     = 6203; // 该收集奖励档位已领取
+    ENM_TEXT_COMPENDIUM_AWARD_CLAIMED_FULL        = 6204; // 收集奖励已领取列表已满
+
+    // [6250, 6300) 名片系统（profile）
+    ENM_TEXT_PROFILE_DECORATION_NOT_UNLOCKED  = 6250; // 目标装饰（头像/头像框/称号/名片主题）未解锁
+    ENM_TEXT_PROFILE_INTRODUCTION_TOO_LONG    = 6251; // 简介超过长度上限
+    ENM_TEXT_PROFILE_INTRODUCTION_INVALID     = 6252; // 简介命中屏蔽词 / 非法内容
+    ENM_TEXT_PROFILE_DISPLAY_CHARACTER_OVERFLOW = 6253; // 展示角色数量超过槽位上限
+    ENM_TEXT_PROFILE_DISPLAY_CHARACTER_NOT_OWNED = 6254; // 展示角色包含未拥有的角色
+    ENM_TEXT_PROFILE_QUERY_TOO_MANY           = 6255; // 批量查询 uid 数量超过上限
+    ENM_TEXT_PROFILE_QUERY_NOT_FOUND          = 6256; // 批量查询目标无名片快照
+    ENM_TEXT_PROFILE_CHAR_NOT_DISPLAYED       = 6257; // 请求的展示角色不在目标当前展示位内（区别于 6254「未拥有」：对方可能拥有但未展示）
+
+    // [6300, 6350) 开锁（lock_picking）
+    ENM_TEXT_LOCK_PICKING_GAME_FAILED    = 6300; // 前端游戏失败
+
+    ENM_TEXT_LOCK_PICKING_INVALID_DIFF   = 6301; // 非法难度
+    ENM_TEXT_LOCK_PICKING_NO_PINS        = 6302; // 锁针数量不足
+    ENM_TEXT_LOCK_PICKING_NO_DURABILITY  = 6303; // 锁针耐久不足
+    ENM_TEXT_LOCK_PICKING_NO_ABILITY     = 6304; // 未解锁开锁资格
+
+    // [6350, 6400) 大世界技能树（world_skill_tree）
+    ENM_TEXT_WORLD_SKILL_TREE_NODE_NOT_FOUND      = 6350; // 节点不存在
+    ENM_TEXT_WORLD_SKILL_TREE_ALREADY_MAX_LEVEL   = 6351; // 节点已满级
+    ENM_TEXT_WORLD_SKILL_TREE_PREREQUISITE_NOT_MET = 6352; // 前置节点未满足
+    ENM_TEXT_WORLD_SKILL_TREE_NO_SKILL_POINTS     = 6353; // 技能点不足
+    ENM_TEXT_WORLD_SKILL_TREE_NO_ITEMS            = 6354; // 道具不足
+    ENM_TEXT_WORLD_SKILL_TREE_UNLOCK_CONDITION_NOT_MET = 6355; // 节点解锁条件未满足
+
+    // [6400, 6450) 社交（sns / friend / chat）
+    ENM_TEXT_SNS_ROLE_NOT_EXIST = 6400; // 目标角色不存在（社交数据查询时 RoleData 缺失，用于区分"角色不存在"与"角色存在但无社交数据"）
+
+    // [6401, 6430) 好友（friend）
+    ENM_TEXT_FRIEND_TARGET_IS_SELF        = 6401; // 目标是自己（申请 / 拉黑 / 删除均不允许指向自己）
+    ENM_TEXT_FRIEND_ALREADY_FRIEND        = 6402; // 已经是好友
+    ENM_TEXT_FRIEND_NOT_FRIEND            = 6403; // 目标不是好友（删好友 / 改备注时）
+    ENM_TEXT_FRIEND_SELF_FULL             = 6404; // 自己的好友数已达上限
+    ENM_TEXT_FRIEND_PEER_FULL             = 6405; // 对方的好友数已达上限
+    ENM_TEXT_FRIEND_IN_MY_BLACKLIST       = 6406; // 目标在我的黑名单中，需先移出才能申请
+    ENM_TEXT_FRIEND_IN_PEER_BLACKLIST     = 6407; // 我在对方黑名单中（对客户端与"申请失败"同义，不暴露对方拉黑事实由客户端决定展示口径）
+    ENM_TEXT_FRIEND_APPLY_ALREADY_SENT    = 6408; // 已向目标发出过申请且未过期
+    ENM_TEXT_FRIEND_APPLY_NOT_EXIST       = 6409; // 待处理的好友申请不存在（已被撤回 / 已过期 / 已处理）
+    ENM_TEXT_FRIEND_APPLY_SELF_FULL       = 6410; // 自己发出的申请条数已达上限
+    ENM_TEXT_FRIEND_APPLY_PEER_FULL       = 6411; // 对方收到的申请条数已达上限
+    ENM_TEXT_FRIEND_BLACKLIST_FULL        = 6412; // 黑名单已达上限
+    ENM_TEXT_FRIEND_ALREADY_IN_BLACKLIST  = 6413; // 目标已在黑名单中
+    ENM_TEXT_FRIEND_NOT_IN_BLACKLIST      = 6414; // 目标不在黑名单中
+    ENM_TEXT_FRIEND_REMARK_NAME_TOO_LONG  = 6415; // 备注名超过长度上限
+    ENM_TEXT_FRIEND_REMARK_NAME_INVALID   = 6416; // 备注名非法（本期口径：非空且不是合法 UTF-8；屏蔽词过滤未接入）
+    ENM_TEXT_FRIEND_BATCH_TOO_MANY        = 6417; // 批量处理申请的 uid 数量超过上限
+    ENM_TEXT_FRIEND_SEARCH_KEYWORD_EMPTY  = 6418; // 搜索关键词为空
+    ENM_TEXT_FRIEND_PEER_UNREACHABLE      = 6419; // 对端 snssvr 不可达 / 超时，关系未变更，可重试
+    // 只读接口（搜索 / 推荐）被单玩家节流拦下：上一次同类请求仍在途，或距上次不足冷却时长。
+    // 关系未变更、无任何副作用，客户端应保留本地已有列表，稍后重试即可。
+    ENM_TEXT_FRIEND_REQ_TOO_FREQUENT      = 6420;
+    // 好友设置（EnmFriendSettingType）相关
+    ENM_TEXT_FRIEND_SETTING_TYPE_INVALID  = 6421; // 设置项非法：取值为 FRIEND_SETTING_NONE 或不在枚举内
+    // 设置项已在协议里登记、但服务端未实现读写（占位项）。
+    // 与 6421 分开：6421 是「没这个东西」，本码是「有这个东西，还没接」，客户端可据此保留入口只提示暂未开放。
+    // 当前三项设置全部已实现，本码无代码路径产生；保留给下一次扩枚举时的过渡期。
+    ENM_TEXT_FRIEND_SETTING_NOT_IMPLEMENTED = 6422;
+    // PS 好友 / 黑名单同步（CS_PS_Friend_*）相关。
+    // 放在好友段而不是 ss_error_code.proto：这几个码是 SC_PS_Friend_*_Rsp.result 的取值，
+    // 该字段的语义类型是 EnmTextCode，会原样下发到客户端。
+    ENM_TEXT_PS_SYNC_OP_INVALID           = 6423; // op 为 PS_SYNC_OP_NONE 或枚举外的值，整页拒绝
+    ENM_TEXT_PS_SYNC_BATCH_TOO_MANY       = 6424; // 单页 channel_uid 条数超过 MAX_PS_SYNC_UID_BATCH，整页拒绝
+    ENM_TEXT_PS_SYNC_UID_INVALID          = 6425; // 页内存在空 / 超过 MAX_CHANNEL_UID_LEN 的 channel_uid，整页拒绝
+    // 转换链路失败：sdksvr 不可达 / RPC 超时 / 中台未接入 / dbsvr 未接入 / dbsvr 反查失败。
+    // 不细分环节是刻意的：客户端只需知道「本页没落地、可重推」，具体断在哪一环看服务端 ERROR 日志。
+    ENM_TEXT_PS_SYNC_CONVERT_FAILED       = 6426;
+    ENM_TEXT_PS_BLACKLIST_FULL            = 6427; // PSN 黑名单达到 MAX_PS_BLACKLIST_NUM，溢出部分丢弃，已落地部分保留
+    ENM_TEXT_PS_SYNC_BUSY                 = 6428; // 该玩家已有同类同步在途 / 全局在途上限，本页未受理，可稍后重推
+    // 对方开启了 PS 跨平台限制（FRIEND_SETTING_PS_CROSS_PLAY_RESTRICTED = 1 且其最后一次登录在 PS 平台），
+    // 非 PS 平台玩家不能加其为好友。**能搜到、不能加**是需求的明确口径，故搜索路径不用此码。
+    ENM_TEXT_FRIEND_PS_CROSS_PLAY_RESTRICTED = 6429;
+
+    // [6430, 6450) 私聊（chat）。与好友段分开：同为"非好友 / 在黑名单"，聊天场景的客户端提示与好友场景不同。
+    ENM_TEXT_CHAT_TARGET_INVALID      = 6430; // 目标 roleId 非法（为 0 / 指向自己）
+    ENM_TEXT_CHAT_NOT_FRIEND          = 6431; // 非好友：不能建会话 / 发消息 / 拉历史
+    ENM_TEXT_CHAT_IN_MY_BLACKLIST     = 6432; // 目标在我的黑名单中，需先移出才能发消息
+    ENM_TEXT_CHAT_CONV_NOT_EXIST      = 6433; // 会话不存在
+    ENM_TEXT_CHAT_MUTED               = 6434; // 被后台禁言（运营平台写入 GameData_<world>.ChatMute，经 cachedatasvr 同步到 snssvr），SC_Chat_Send_Msg.mute_info 带原因与解除时间
+    ENM_TEXT_CHAT_MSG_TYPE_INVALID    = 6435; // 消息类型非法（非 TEXT / EMOJI）
+    ENM_TEXT_CHAT_CONTENT_INVALID     = 6436; // 文本超长（超字符数上限）或不是合法 UTF-8
+    ENM_TEXT_CHAT_DIRTY_WORD          = 6437; // 文本命中屏蔽词（含风控不可达时离线词库兜底判定的非法）
+    ENM_TEXT_CHAT_MSGSVR_UNREACHABLE  = 6438; // msgsvr 不可达（选址失败 / RPC 超时 / 应答异常），消息未发出，可重试
+    ENM_TEXT_CHAT_SEND_FAILED         = 6439; // msgsvr 落库失败，消息未发出，可重试
+    ENM_TEXT_CHAT_HISTORY_LOAD_FAILED = 6440; // 拉历史失败（msgsvr / dbsvr 侧错误），可重试
+    // 以下 6441-6449 是 PS 平台限制类与好友隐私设置类的提示码。**取号说明**：好友段 [6401,6430)
+    // 已被 6429 占满，只能就近借用聊天段尾部的空位；其中 6443 / 6445 / 6449 语义上属于好友段，
+    // 6444 / 6447 属于名片段，6446 / 6448 属于聊天段，
+    // 按段归属重排会挪动已下发给客户端的既有码，故不重排，在此注明归属。
+    // **本段已被 6449 占满**：好友 / 聊天 / 名片三段再加码必须另开号段（当前 [6650,6700) 空闲；
+    // 注意 [6550,6600) 是载具、[6600,6650) 是兑换码，都已被占），
+    // 不要继续往这里塞。
+    ENM_TEXT_CHAT_PS_CROSS_PLAY_RESTRICTED   = 6441; // 【聊天】对方开启 PS 跨平台限制，非 PS 平台玩家不能给其发消息
+    ENM_TEXT_CHAT_PS_COMMUNICATION_RESTRICTED = 6442; // 【聊天】交流功能被 PS 平台限制：自己受限时私聊操作（发消息 / 建删会话 / 清未读 / 拉历史）均不可用
+    ENM_TEXT_FRIEND_PS_COMMUNICATION_RESTRICTED = 6443; // 【好友】交流功能被 PS 平台限制，好友申请收发均不可用
+    ENM_TEXT_PROFILE_PS_COMMUNICATION_RESTRICTED = 6444; // 【名片】交流功能被 PS 平台限制，头像 / 昵称不可修改
+    ENM_TEXT_FRIEND_PEER_REFUSE_APPLIED = 6445; // 【好友】对方关闭了「允许被加好友」，不能向其发起好友申请
+    ENM_TEXT_CHAT_PEER_REFUSE_CHAT      = 6446; // 【聊天】聊天功能被关闭（自己关了发不出 / 对方关了发不到）
+    ENM_TEXT_PROFILE_NOT_VISIBLE        = 6447; // 【名片】对方的角色信息展示范围不允许你查看其名片详情
+    // 【聊天】**我自己**开启了 PS 跨平台限制（且我最后一次登录在 PS），不能与非 PS 平台玩家私聊。
+    // 与 6441 分成两个码而不是复用：6441 的提示文案是「对方开启了限制」，用在自己身上会把
+    // 玩家指向别人的设置，而这一条恰恰是玩家自己能在设置里关掉的。
+    ENM_TEXT_CHAT_SELF_PS_CROSS_PLAY_RESTRICTED = 6448;
+    // 【好友】**我自己**关闭了「接收系统推荐好友」（FRIEND_SETTING_RECV_SYS_RECOMMEND = 0），
+    // 不能拉取推荐列表。关闭是玩家自己的设置，客户端本就不该展示推荐入口，收到此码说明
+    // 两侧状态不一致（本地开关未同步 / 旧包体），客户端应据此把推荐入口收起来并重新读一次设置表。
+    // 与 6445 的区别：6445 是「对方的设置拦住了我」，本码是「我自己的设置拦住了我」。
+    ENM_TEXT_FRIEND_RECV_SYS_RECOMMEND_OFF = 6449;
+    // [6450, 6500) 累签礼包（sign_gift）
+    ENM_TEXT_SIGN_GIFT_ID_INVALID          = 6450; // 礼包ID无效
+    ENM_TEXT_SIGN_GIFT_NOT_PURCHASED       = 6451; // 未购买该礼包
+    ENM_TEXT_SIGN_GIFT_ALREADY_PURCHASED   = 6452; // 已购买（开放周期内限购一次）
+    ENM_TEXT_SIGN_GIFT_NOT_ON_SHELF        = 6453; // 礼包不在可购买期
+    ENM_TEXT_SIGN_GIFT_TAKEN_DOWN          = 6454; // 礼包已下架（领取窗口已过）
+    ENM_TEXT_SIGN_GIFT_NO_CLAIMABLE        = 6455; // 无可领取天数
+
+    // [6500, 6550) 战令（大月卡 big_month_card）
+    ENM_TEXT_BIG_MONTH_CARD_NOT_OPEN              = 6500; // 功能未开启（运营开关关闭 / 功能未解锁）
+    ENM_TEXT_BIG_MONTH_CARD_NOT_CONFIGURED        = 6501; // 配置缺失（配表未导出 / 无周期 / 关键常量未配）
+    ENM_TEXT_BIG_MONTH_CARD_PERIOD_NOT_OPEN       = 6502; // 当前无生效的战令周期
+    ENM_TEXT_BIG_MONTH_CARD_LEVEL_INVALID         = 6503; // 等级非法（0 / 超当前等级 / 超上限）
+    ENM_TEXT_BIG_MONTH_CARD_LEVEL_NO_AWARD        = 6504; // 该等级无奖励可领（空档级）
+    ENM_TEXT_BIG_MONTH_CARD_ALREADY_CLAIMED       = 6505; // 已领取
+    ENM_TEXT_BIG_MONTH_CARD_GRADE_NOT_ENOUGH      = 6506; // 档位不足（付费奖励线未解锁）
+    ENM_TEXT_BIG_MONTH_CARD_ALREADY_BOUGHT        = 6507; // 已购买该档位
+    ENM_TEXT_BIG_MONTH_CARD_ALREADY_PRIME         = 6508; // 已是豪华档
+    ENM_TEXT_BIG_MONTH_CARD_NOT_BOUGHT_YET        = 6509; // 未购买基础档，不能补差价升档
+    ENM_TEXT_BIG_MONTH_CARD_BUY_TIME_OVER         = 6510; // 超过本期购买截止时间
+    ENM_TEXT_BIG_MONTH_CARD_GOODS_INVALID         = 6511; // 充值商品ID非法（不属于战令）
+    ENM_TEXT_BIG_MONTH_CARD_GOODS_PERIOD_MISMATCH = 6512; // 充值商品不属于当前生效周期
+    ENM_TEXT_BIG_MONTH_CARD_ALREADY_MAX_LEVEL     = 6513; // 战令等级已满
+    ENM_TEXT_BIG_MONTH_CARD_EXCEED_MAX_LEVEL      = 6514; // 购买等级数超过等级上限（严格模式，不静默截断）
+    ENM_TEXT_BIG_MONTH_CARD_EVENT_NOT_FOUND       = 6515; // 事件不存在 / 不属于本期
+    ENM_TEXT_BIG_MONTH_CARD_EVENT_NOT_FINISH      = 6516; // 事件未完成
+    ENM_TEXT_BIG_MONTH_CARD_EVENT_CLAIMED         = 6517; // 事件经验已领取
+    ENM_TEXT_BIG_MONTH_CARD_EVENT_LOCKED          = 6518; // 事件未解锁（PreCondition 未满足 / 仅付费可见）
+    ENM_TEXT_BIG_MONTH_CARD_EXP_LIMIT_REACHED     = 6519; // 今日 / 本周战令经验已达上限
+    ENM_TEXT_BIG_MONTH_CARD_ARRAY_FULL            = 6520; // 定长数组已满（不变式破坏，check() 已守卫，正常不可达）
+
+    // [6550, 6600) 载具（vehicle）
+    ENM_TEXT_VEHICLE_SKIN_ALREADY_OWNED = 6550; // 已拥有该载具皮肤
+    ENM_TEXT_VEHICLE_SKIN_NOT_OWNED     = 6551; // 未拥有该载具皮肤
+    ENM_TEXT_VEHICLE_FULL               = 6552; // 载具数量已达上限
+    ENM_TEXT_VEHICLE_SKIN_FULL          = 6553; // 载具皮肤数量已达上限
+    
+    // [6600, 6650) 兑换码（redeem）
+    ENM_TEXT_REDEEM_ERROR        = 6600; // 兑换失败（通用/兜底错误，未归入具体失败码的错误统一回此码）
+    ENM_TEXT_REDEEM_NOT_FOUND    = 6601; // 兑换码不存在（含错码否定缓存命中）
+    ENM_TEXT_REDEEM_USED         = 6602; // 专用码已被占用
+    ENM_TEXT_REDEEM_INELIGIBLE   = 6603; // 资格/限制校验失败（时间窗未到/已过期/批次非 active/参数缺失）
+    ENM_TEXT_REDEEM_SOLD_OUT     = 6604; // 通用码库存已兑完
+    ENM_TEXT_REDEEM_ALREADY_DONE = 6605; // 该母批次已被本角色兑换（互斥拒绝）
+    ENM_TEXT_REDEEM_RATE_LIMITED = 6606; // 触发防撞库限频，短路拒绝
+    ENM_TEXT_REDEEM_INTERNAL     = 6607; // 内部错误（DB/事务异常/传输层失败）
+
+    // [6650, 6700) 社交受限（SDK 按法律法规 / 账号设置判定，FRIEND_SETTING_SDK_SOCIAL_RESTRICTED）。
+    // 不按好友 / 名片 / 聊天分码：受限的成因与玩家能做的事完全相同，客户端一套文案即可；
+    // 只按「我受限」与「对方受限」分两个码——前者玩家可以去 SDK 侧处理，后者不行。
+    // 私聊只判本人位，回 6650；对方受限不拦发送方，故私聊不用 6651。
+    ENM_TEXT_SDK_SOCIAL_RESTRICTED      = 6650; // 我的社交功能受限：发起 / 同意好友申请、改昵称 / 签名、查看他人名片、私聊操作均不可用
+    ENM_TEXT_SDK_SOCIAL_PEER_RESTRICTED = 6651; // 对方的社交功能受限：不能接收好友申请
+
+    // [6700, 6800) 揭发 / 行人线（expose）
+    ENM_TEXT_EXPOSE_LINE_LIMIT          = 6700; // 行人线揭发次数已达上限（LimitCount），本次不结算
+    ENM_TEXT_EXPOSE_REGION_LIMIT        = 6701; // 行人区域揭发次数已达上限（LimitCount），本次不结算
+
+    // [6702, 6750) 离线消息服务（offlinemsgsvr）
+    ENM_TEXT_OFFLINE_MSG_STALE_VERSION  = 6703; // dbsvr->offlinemsgsvr：落库版本不新于库中版本，本次写入被拒绝
+    ENM_TEXT_OFFLINE_MSG_TYPE_FULL      = 6704; // Push：该类型已满且没有可淘汰的消息（全是 URGENT），本次未入库
+    ENM_TEXT_OFFLINE_MSG_TARGET_UNAVAILABLE = 6705; // Push：消息已接收，但目标玩家不可达（角色不存在 / 数据错误 / 停服等不可重试的失败），重试无用
+    ENM_TEXT_OFFLINE_MSG_UNCONFIRMED    = 6706; // Push：消息已接收，但通知未确认（或 wait_reply 等到点没拿到结果）；是否重试由调用方决定
+    ENM_TEXT_OFFLINE_MSG_STALE_MAILBOX  = 6707; // Commit：mailbox_token 与当前内存信箱不一致，scene 应停链重新拉取
+
+    // [6800, 6820) 外观盲盒活动
+    ENM_TEXT_BLINDBOX_ACTIVITY_NOT_FOUND  = 6800; // 活动ID无效 / 不是盲盒活动 / 未找到对应盲盒配置
+    ENM_TEXT_BLINDBOX_ACTIVITY_NOT_OPEN   = 6801; // 活动未在开放时间（含 GM 关闭）
+    ENM_TEXT_BLINDBOX_POOL_EMPTY          = 6802; // 奖池已抽完，无可抽奖品
+    ENM_TEXT_BLINDBOX_COIN_NOT_ENOUGH     = 6803; // 盲盒币不足，本次未消耗任何道具
+    ENM_TEXT_BLINDBOX_CONFIG_INVALID      = 6804; // 配置缺失 / 不一致（奖池为空、消耗数组长度与奖池数不匹配等）
+    ENM_TEXT_BLINDBOX_EXCHANGE_OVER_LIMIT = 6805; // 盲盒币兑换数量超出「剩余所需」上限（额度 = Σ 剩余各抽 Coin_Costs − 当前持有；首次免费首抽不占额度）
+
+    // [6820, 6850) NPC 交互记录（npc_interact）
+    ENM_TEXT_NPC_INTERACT_NOT_STARTED        = 6820; // 未上报 STARTED 就上报 FINISHED（必须先开始再完成）
+    ENM_TEXT_NPC_INTERACT_ALREADY_FINISHED   = 6821; // 该 NPC 交互已完成，不能再上报 STARTED（状态只前进）
+    ENM_TEXT_NPC_INTERACT_NPC_NOT_CONFIGURED = 6822; // 上报的 npc_id 不在 P_NPCInteractDispatchTable 中（不记录、不派发事件）
+
+    // [6850, 6870) 报纸刊登（newspaper）
+    ENM_TEXT_NEWSPAPER_SLOT_COUNT        = 6850; // 发布 message_ids 数量不等于版位数 NEWSPAPER_SLOT_COUNT(4)
+    ENM_TEXT_NEWSPAPER_DUP_MESSAGE       = 6851; // 发布 message_ids 内部有重复
+    ENM_TEXT_NEWSPAPER_NOT_OWNED         = 6852; // 存在不在可用池中的讯息 ID
+    ENM_TEXT_NEWSPAPER_FEEDBACK_COUNT    = 6853; // feedback_config_ids 数量不等于版位数 NEWSPAPER_SLOT_COUNT(4)
+    ENM_TEXT_NEWSPAPER_PERIOD_NOT_OPEN   = 6854; // 发刊周期未开放（period_id==0 或配表不可用）
+    ENM_TEXT_NEWSPAPER_ALREADY_PUBLISHED = 6855; // 本期已发布，不允许重复发布
+    ENM_TEXT_NEWSPAPER_REWARD_FAILED     = 6856; // 发刊奖励掉落查询失败（讯息未消耗，可重试）
+
+    // [6870, 6890) 端内社媒关注有礼（follow_reward）
+    ENM_TEXT_FOLLOW_REWARD_ID_INVALID      = 6870; // 上报的社媒 ID 不在 P_FollowChannelTable，或领奖档位为 0 / 不在 P_FollowAwardTable 中
+    ENM_TEXT_FOLLOW_REWARD_NOT_FOLLOWED    = 6871; // 有效关注社媒数量不足该档位，不能领奖
+    ENM_TEXT_FOLLOW_REWARD_ALREADY_CLAIMED = 6872; // 该档位奖励已领取
+    ENM_TEXT_FOLLOW_REWARD_REWARD_FAILED   = 6873; // 关注奖励掉落查询失败（未记已领，可重试）
+    ENM_TEXT_FOLLOW_REWARD_REQ_TOO_LARGE   = 6874; // 单次请求的社媒 ID / 档位数量超过上限
+    ENM_TEXT_FOLLOW_REWARD_RECORD_FULL     = 6875; // 玩家关注 / 领奖记录已满且无失效记录可清理（脏数据兜底，整批拒绝）
+    
+    // [6890, 6910) 网页活动（web activity）
+    ENM_TEXT_WEB_ACTIVITY_ACTIVITY_NOT_FOUND    = 6891; // 活动不存在
+    ENM_TEXT_WEB_ACTIVITY_ITEM_NOT_IN_ACTIVITY  = 6892; // 道具不在该活动配置里
+    ENM_TEXT_WEB_ACTIVITY_NOT_IN_WINDOW         = 6893; // 活动不在有效期内
+    ENM_TEXT_WEB_ACTIVITY_INTERNAL              = 6894; // 内部错误（配置缺失 / DB 异常等）
+    ENM_TEXT_WEB_ACTIVITY_EXCEED_LIMIT          = 6895; // 超出上限（单次/总领取/领取次数）
+    ENM_TEXT_WEB_ACTIVITY_MAIL_TEMPLATE_INVALID = 6896; // 邮件模板 id 非法（<=0 / 未配置）
+    ENM_TEXT_WEB_ACTIVITY_GIFT_BAG_NOT_FOUND    = 6897; // 礼包不在该活动配置里
+    ENM_TEXT_WEB_ACTIVITY_INVALID_PARAM         = 6898; // 参数非法（threshold 礼包缺失 itemId/count 等）
+    ENM_TEXT_WEB_ACTIVITY_DUPLICATE             = 6899; // 重复领奖（该次发奖序号 n 已领过）
+
+    // [6910, 6930) 角色快照（role_snapshot，内网工具，按 world 开关启用）
+    ENM_TEXT_ROLE_SNAPSHOT_DISABLED     = 6910; // 本 world 未开启角色快照功能
+    ENM_TEXT_ROLE_SNAPSHOT_EMPTY        = 6911; // 暂无可保存的快照（缓存为空）
+    ENM_TEXT_ROLE_SNAPSHOT_NO_NEW       = 6912; // 距上次保存没有产生新快照，本次不新建批次
+    ENM_TEXT_ROLE_SNAPSHOT_TOO_FREQUENT = 6913; // 保存快照操作过于频繁
+    ENM_TEXT_ROLE_CACHE_DIRTY           = 6914; // dbsvr 中该角色缓存有未落库数据，拒绝清除
+}
+
+
+// @desc 道具ShowType, 不太理解道具类型为啥还要分客户端、服务端，先配置需要的，后面按需补充
+// @TextCode
+// 1	货币类
+// 2	消耗品
+// 3	礼包
+// 4	养成道具
+// 5	素材
+// 6	角色卡
+// 7	专武
+// 8	BUFF
+// 9	食物
+// 10	宝箱
+// 11	命座
+// 12	液银仿生品
+// 13	宝石
+// 14	任务道具
+// 15	经验
+// 16	贵重物页签下的消耗品
+// 17	体力道具，有特殊界面
+// 18	风道，特殊LD需求
+// 19	收藏品
+// 20	装备
+// 21	收集品
+// 22	书籍类收集品
+// 23	礼物
+// 24	合成配方
+enum EnmItemShowType
+{
+    ENM_ITEM_SHOW_TYPE_NONE = 0; // 无特殊展示
+    ENM_ITEM_SHOW_TYPE_GEM = 13; // 宝石
+    ENM_ITEM_SHOW_TYPE_GIFT = 23;
+}
+
+
+// @desc 道具变化来源
+// @TextCode
+// 其实现在算作了FlowReason
+enum EnmItemReason
+{
+    ENM_ITEM_CHANGE_MIN                       = 0;
+    ENM_ITEM_CHANGE_SHOP                      = 1;  // 商店
+    ENM_ITEM_CHANGE_GM                        = 2;  // GM
+    ENM_ITEM_CHANGE_USE                       = 3;  // 使用道具
+    ENM_ITEM_CHANGE_CHARACTER_LEVEL_UP        = 4;  // 角色升级
+    ENM_ITEM_CHANGE_INIT                      = 5;  // 角色初始化
+    ENM_ITEM_CHANGE_NORMAL                    = 6;  // !!! 系统通用 !!!
+    ENM_ITEM_CHANGE_BATTLE_END                = 7;  // 战斗结算
+    ENM_ITEM_CHANGE_NEW_CHARACTER_INIT_WEAPON = 8;  // 新角色自带液银生物
+    ENM_ITEM_CHANGE_TASK                      = 9;  // 任务奖励
+    ENM_ITEM_CHANGE_TASK_ACTION_ADD           = 10; // 任务action下发
+    ENM_ITEM_CHANGE_TASK_ACTION_COST          = 11; // 任务action扣除
+    ENM_ITEM_CHANGE_COLLECT                   = 12; // 采集物
+    ENM_ITEM_CHANGE_DUNGEONS_END              = 13; // 复刷副本
+    ENM_ITEM_CHANGE_TALENT                    = 14; // 天赋解锁
+    ENM_ITEM_CHANGE_SILVER_CREATURE_COMBINE   = 15; // 液银生物合成
+    ENM_ITEM_CHANGE_ACHIEVEMENT               = 16; // 领取成就奖励
+    ENM_ITEM_CHANGE_HOUSE_INDUSTRY_DROP       = 17; // 房子产业掉落
+    ENM_ITEM_CHANGE_GACHA_REWARD              = 18; // 抽卡奖励
+    ENM_ITEM_CHANGE_MOTIVE_LEVEL_UP           = 19; // 专武升级
+    ENM_ITEM_CHANGE_MOTIVE_REFINE_UP          = 20; // 专武升阶
+    ENM_ITEM_CHANGE_DECOMPOSE_MOTIVES         = 21; // 分解专武
+    ENM_ITEM_CHANGE_MOTIVE_LOCK_OR_UNLOCK     = 22; // 专武上锁/解锁
+    ENM_ITEM_CHANGE_MAIL                      = 23; // 邮件领取
+    ENM_ITEM_CHANGE_CHARACTER_CONVERT         = 24; // 角色转化
+    ENM_ITEM_CHANGE_MONTHCARD_DELIVER         = 25; //月卡
+    ENM_ITEM_CHANGE_MONTHCARD_CHARGE          = 26; //充值购买
+    ENM_ITEM_CHANGE_SHOP_BUY                  = 27; //商店购买
+    ENM_ITEM_CHANGE_GIFT_DELIVER              = 28; //礼包领取
+    ENM_ITEM_CHANGE_WANTED_EXCHANGE           = 29; //通缉令体力兑换
+    ENM_ITEM_CHANGE_WANTED_OVER               = 30; //通缉令结算
+    ENM_ITEM_CHANGE_DAILY_MISSION_REWARD      = 31; // 每日活跃奖励
+    ENM_ITEM_CHANGE_SIGNIN_ACTIVITY           = 32; //签到活动
+    ENM_ITEM_CHANGE_REGION_PROGRESS           = 33; //区域进度
+    ENM_ITEM_CHANGE_GUIDE                     = 34; // 教程奖励
+    ENM_ITEM_CHANGE_NEW_CHARACTER             = 35; //新角色
+    ENM_ITEM_CHANGE_CHARACTER_LEVELUP_RECYCLE = 36; //升级多出经验回收
+    ENM_ITEM_CHANGE_CHARACTER_BREAK           = 37; //角色突破
+    ENM_ITEM_CHANGE_MOTIVE_BREAK              = 38; // 专武突破
+    ENM_ITEM_CHANGE_MOTIVE_LEVEL_UP_RECYCLE   = 39; // 专武升级溢出经验回收
+    ENM_ITEM_CHANGE_BATTLE_PASS_LEVEL_AWARD   = 40; //战令等级奖励
+    ENM_ITEM_CHANGE_HOUSE_UPGRADE                              = 41;  // 房子升级
+    ENM_ITEM_CHANGE_HOUSE_BUY                                  = 42;  // 房子购买
+    ENM_ITEM_CHANGE_HOUSE_INCOME                               = 43;  // 房子收入
+    ENM_ITEM_CHANGE_GACHA_REVERT_FOR_ADDITEM_FAIL              = 44; // 抽卡失败恢复道具
+    ENM_ITEM_CHANGE_GACHA_REVERT_FOR_AWARDS_EMPTY              = 45; // 抽卡失败恢复货币
+    ENM_ITEM_CHANGE_GACHA_COST                                 = 46; // 抽卡消耗
+    ENM_ITEM_CHANGE_ITEM_USE_EFFECT                            = 47; // 道具使用效果
+    ENM_ITEM_CHANGE_DUNGEONS_FINISH_COST                       = 48; // 副本扣体力
+    ENM_ITEM_CHANGE_WANTED_SHOP_BUY                            = 49; // 通缉令商店购买
+    ENM_ITEM_CHANGE_WANTED_REVIVE                              = 50; // 通缉令复活
+    ENM_ITEM_CHANGE_DAILY_MISSION_FINISH_CLAIM                 = 51; // 每日活跃任务完成领取
+    ENM_ITEM_CHANGE_WANTED_ADVENTURE                           = 52; // 通缉令奇遇
+    ENM_ITEM_CHANGE_WANTED_STEP_START                                = 53; // 通缉令步骤开始
+    ENM_ITEM_CHANGE_WANTED_DISCART                             = 54; // 通缉令资源丢弃
+    ENM_ITEM_CHANGE_TIMER_RECOVER_STAMINA                      = 55; // 时间恢复体力
+    ENM_ITEM_CHANGE_HORSE_RACING                               = 56; // 赛马玩法，赛道奖励
+    ENM_ITEM_CHANGE_COMPOSE                                    = 57; // 配方合成
+    ENM_ITEM_CHANGE_EQUIP_WISH                                  = 58; // 装备许愿
+    ENM_ITEM_CHANGE_EQUIP_LEVEL_UP                              = 59;//装备升级
+    ENM_ITEM_CHANGE_EQUIP_FILL_ATTR                             = 60;//装备补缀
+    ENM_ITEM_CHANGE_ABYSS_STAR_REWARD                           = 61;//深渊星级奖励
+    ENM_ITEM_CHANGE_DECOMPOSE_ITEMS                            = 62; // 道具分解
+    ENM_ITEM_CHANGE_DECOMPOSE_EQUIPS                           = 63; // 装备分解
+    ENM_ITEM_CHANGE_AFFINITY_GIFT                               = 64; // 好感度送礼
+    ENM_ITEM_CHANGE_AFFINITY_LEVEL_REWARD                       = 65; // 好感度奖励
+    ENM_ITEM_CHANGE_EQUIP_DECOMPOSE                             = 66; // 装备分解
+    ENM_ITEM_CHANGE_URBAN_MEMORY_OBSERVE_REWARD                      = 67; // 核心收集品观察奖励
+    ENM_ITEM_CHANGE_URBAN_MEMORY_LEVEL_UP_REWARD                     = 68; // 核心收集品等级提升奖励
+    ENM_ITEM_CHANGE_REBATE                                          = 69;//返水
+    ENM_ITEM_CHANGE_MINI_EXCHANGE                                   = 70;//小功能--道具兑换
+    ENM_ITEM_CHANGE_HOUSE_TARGET_GROUP_REWARD                         = 71;    // 房地产目标组完成奖励
+    ENM_ITEM_CHANGE_HOUSE_DISPATCH_REWARD                           = 72;    // 房地产派遣完成奖励
+    ENM_ITEM_CHANGE_HOUSE_DISPATCH_REWARD_BY_EFFECT = 73;           // 房地产派遣完成奖励，由角色技能额外奖励
+    ENM_ITEM_CHANGE_LIMIT_TOKEN                                 = 74;    // 限时代币获取或消耗
+    ENM_ITEM_CHANGE_SILVER_CREATURE_INSTITUTE_LEVEL_REWARD          = 75; // 液银生物等级奖励
+    ENM_ITEM_CHANGE_ACTIVE_CONSTELLATION_POINT                  = 76; // 激活命座点
+    ENM_ITEM_CHANGE_HOUSE_SHOP_REFRESH = 77; // 房产商店刷新
+    ENM_ITEM_CHANGE_HOUSE_SHOP_BUY_GOODS = 78; // 房产商店购买商品
+    ENM_ITEM_CHANGE_WANTED_GEM_EVOLVE                            = 79; // 通缉令宝石进化
+    ENM_ITEM_CHANGE_WANTED_GEM_MERGE                             = 80; // 通缉令宝石合成
+    ENM_ITEM_CHANGE_WANTED_TALENT_TREE                           = 81; // 通缉令开始 天赋树提供的加成
+    ENM_ITEM_CHANGE_LETTER_REWARD                                   = 82; // 信件奖励
+    ENM_ITEM_CHANGE_LETTER_OPTION_ITEM                              = 83; // 信件选项提交道具
+    ENM_ITEM_CHANGE_LETTER_OPTION_AFFINITY_ITEM                     = 84; // 信件选项提交好感度道具
+    ENM_ITEM_CHANGE_WANTED_ADD_BLESS                              = 85; // 通缉令添加祝福的时候
+    ENM_ITEM_CHANGE_WANTED_BOND_CHANGE                              = 86; // 通缉令羁绊等级变化的时候
+    ENM_ITEM_CHANGE_HUNT_COMPLETE                                = 87; // 区域悬赏通缉令完成奖励
+    ENM_ITEM_CHANGE_HUNT_SPEED_UP                                = 88; // 区域悬赏加速消耗
+    ENM_ITEM_CHANGE_EQUIP_REFINE                                    = 89; // 装备精炼
+    ENM_ITEM_CHANGE_EQUIP_ENCHANT                                   = 90; // 装备附魔
+    ENM_ITEM_CHANGE_WANTED_STEP_FINISH                                = 91; // 通缉令步骤完成
+    ENM_ITEM_CHANGE_WANTED_BATTLE_WIN                                = 92; // 通缉令战斗完成
+    ENM_ITEM_CHANGE_TASK_ACTIVITY                                    = 93; // 任务活动奖励
+    ENM_ITEM_CHANGE_CASE_REWARD                                      = 94; // 案件奖励
+    ENM_ITEM_CHANGE_WANTED_CREDIT_CLAIM                              = 95; // 通缉令周积分里程碑奖励领取
+    ENM_ITEM_CHANGE_WANTED_ZOMBIE_AWARD                              = 96; // 通缉令尸潮击杀奖励
+    ENM_ITEM_CHANGE_COFFEE_STAGE_REWARD                              = 97; // 咖啡关卡星级奖励
+    ENM_ITEM_CHANGE_COFFEE_REPLAY_REWARD                             = 98; // 咖啡重复奖励
+    ENM_ITEM_CHANGE_COFFEE_RISK_COST                                 = 99; // 咖啡重复奖励风险值消耗
+    ENM_ITEM_CHANGE_WANTED_AWARD_REFRESH                             = 100; // 通缉令三选一奖励刷新
+    ENM_ITEM_CHANGE_BALATRO                                          = 101; // 小丑牌玩法奖励
+    ENM_ITEM_CHANGE_AFFINITY_DATE_TASK_REWARD                        = 102; // 好感度约会任务奖励
+    ENM_ITEM_CHANGE_MINI_STAMINA_EXCHANGE                            = 103; // 小功能--钻石体力兑换
+    ENM_ITEM_CHANGE_POI_TASK                                         = 104; // POI任务
+    ENM_ITEM_CHANGE_HOUSE_TIMED_OUTPUT_COST                          = 105; // 房产 TimedItemOutput 周期扣款
+    ENM_ITEM_CHANGE_HOUSE_TIMED_OUTPUT_CLAIM                         = 106; // 房产 TimedItemOutput 领取奖励
+    ENM_ITEM_CHANGE_TIMER_RECOVER_RISK_VALUE                         = 107; // 时间恢复风险值
+    ENM_ITEM_CHANGE_BALATRO_RISK_COST                                = 108; // 小丑牌复刷奖励风险值消耗
+    ENM_ITEM_CHANGE_COLLECT_STAMINA                                  = 109; // 体力采集物
+    ENM_ITEM_CHANGE_NEWBIE_STAGE_REWARD                              = 110; // 前期历程阶段奖励
+    ENM_ITEM_CHANGE_NEWBIE_EVENT_REWARD                              = 111; // 前期历程事件奖励
+    ENM_ITEM_CHANGE_PLAYER_LEVEL_REWARD                              = 112; // 玩家等级奖励
+    ENM_ITEM_CHANGE_CHALLENGE_STAGE_ACTIVITY                         = 113; // 闯关活动奖励
+    ENM_ITEM_CHANGE_GACHA_REBATE_REWARD                              = 114; // 抽卡累计返利奖励
+    ENM_ITEM_CHANGE_GACHA_SELF_SELECT_REWARD                         = 115; // 抽卡累计自选奖励
+    ENM_ITEM_CHANGE_LOCK_PICKING                                      = 116; // 开锁奖励
+    ENM_ITEM_CHANGE_WORLD_SKILL_TREE_UPGRADE                          = 117; // 大世界技能树升级消耗
+    ENM_ITEM_CHANGE_COMPENDIUM_AWARD_CLAIM                           = 118; // 图鉴收集奖励领取
+    ENM_ITEM_CHANGE_CHARACTER_UNLOCK_REWARD                          = 119; // 角色首次解锁附赠奖励
+    ENM_ITEM_CHANGE_EXPIRE_CLEAR                                     = 120; // 限时道具过期清除
+    ENM_ITEM_CHANGE_CHARACTER_BREAK_REWARD                           = 121; // 角色突破等阶奖励领取
+    ENM_ITEM_CHANGE_MONEY_CHARGE                                     = 122; // 货币充值发放
+    ENM_ITEM_CHANGE_SIGN_GIFT                                        = 123; // 累签礼包发放
+    ENM_ITEM_CHANGE_HORSE_RACING_RISK_COST                           = 124; // 赛马复刷奖励风险值消耗
+    ENM_ITEM_CHANGE_BIG_MONTH_CARD_PRIME                             = 125; // 战令豪华档一次性权益
+    ENM_ITEM_CHANGE_BIG_MONTH_CARD_LEVEL_BUY                         = 126; // 战令购买等级消耗
+    ENM_ITEM_CHANGE_BIG_MONTH_CARD_REISSUE                           = 127; // 战令周期结算未领奖励邮件补发
+    ENM_ITEM_CHANGE_BIG_MONTH_CARD_GM                                = 128; // 战令GM补发（经验/奖励）
+    ENM_ITEM_CHANGE_BIG_MONTH_CARD_AWARD                             = 129; // 战令等级奖励（免费线+付费线合并一次入账）
+    ENM_ITEM_CHANGE_BIG_MONTH_CARD_EVENT_EXP                         = 130; // 战令事件经验入账
+    ENM_ITEM_CHANGE_WANTED_TREASURE_CHEST                            = 131; // 通缉令宝箱 NPC 奖励
+    ENM_ITEM_CHANGE_WANTED_UNINJURED_AWARD                           = 132; // 通缉令无伤挑战奖励
+    ENM_ITEM_CHANGE_COLLECT_RISK_COST                                = 133; // 风险值采集物开启消耗
+    ENM_ITEM_CHANGE_HOUSE_INTERIOR_TASK_REWARD                       = 134; // 内景房产任务手册任务奖励
+    ENM_ITEM_CHANGE_HOUSE_INTERIOR_CHAPTER_REWARD                    = 135; // 内景房产任务手册章节里程碑奖励
+
+    ENM_ITEM_CHANGE_CHARACTER_SKIN_UNLOCK                            = 136; // 角色皮肤解锁（含解锁附赠道具）
+    ENM_ITEM_CHANGE_MINI_MONTHLY_CARD_REWARD                         = 137; // 小功能--大月卡+小月卡联合奖励领取
+    ENM_ITEM_CHANGE_STORE_BUY                                        = 138; // 商业化商城购买
+    ENM_ITEM_CHANGE_CHARGE_REVOKE                                    = 139; // 扣回：退款/拒付/欺诈三种终态
+    ENM_ITEM_CHANGE_CHARGE_RESTORE                                   = 140; // 返还：拒付撤销
+    ENM_ITEM_CHANGE_HOUSE_INITIAL_ACQUIRE                            = 141; // 初始房产获取
+    ENM_ITEM_CHANGE_HOUSE_INTERIOR_BUTLER_PERIODIC_REWARD = 142; // 内景房产管家周期产出领取
+    ENM_ITEM_CHANGE_HOUSE_INTERIOR_BUTLER_SKILL_COST      = 143; // 内景房产管家技能解锁/升级消耗
+    ENM_ITEM_CHANGE_BLINDBOX_DRAW_COST                    = 144; // 外观盲盒开启消耗盲盒币
+    ENM_ITEM_CHANGE_BLINDBOX_DRAW_REWARD                  = 145; // 外观盲盒开启获得奖品
+
+    ENM_ITEM_CHANGE_NEWSPAPER                             = 146; // 报纸发刊固定奖励发放
+    ENM_ITEM_CHANGE_FOLLOW_REWARD                         = 147; // 端内社媒关注有礼奖励发放
+
+    ENM_ITEM_CHANGE_WIND_ROAD_COST_UNLOCK                 = 151; // 风道花货币主动解锁扣费
+    ENM_ITEM_CHANGE_MINI_MULTI_EXCHANGE                   = 152; // 小功能--道具批量兑换
+    ENM_ITEM_CHANGE_ASSET_REVOKE                          = 153; // 运营资产回收（GM 后端 game.asset.revoke）
+    ENM_ITEM_CHANGE_NPC_INTERACT                          = 154; // NPC 交互完成掉落发放（P_NPCInteractDispatchTable.DropID）
+    ENM_ITEM_CHANGE_OP_CMD                                = 155; // 运营指令（OP 指令，后台 op.exec）
+}
+
+// @desc 玩家等级奖励节点状态
+enum EnmPlayerLevelRewardState
+{
+    ENM_PLAYER_LEVEL_REWARD_STATE_NONE      = 0; // 无效
+    ENM_PLAYER_LEVEL_REWARD_STATE_NOT_REACHED = 1; // 未达到
+    ENM_PLAYER_LEVEL_REWARD_STATE_CLAIMABLE   = 2; // 可领取
+    ENM_PLAYER_LEVEL_REWARD_STATE_CLAIMED     = 3; // 已领取
+}
+
+// @desc 地图类型（值与配表 designer_config.WorldType_Enum 一一对齐，GetMapTypeByMapID 直接 cast，static_assert 守护）
+enum EnmMapType
+{
+    ENM_MAP_WORLD_NONE     = 0; //无效/未定（对齐 WorldType_Null；登录首图哨兵、配表缺失兜底）
+    ENM_MAP_WORLD          = 1; //大世界（对齐 WorldType_MainWorld）
+    ENM_MAP_PARALLEL_WORLD = 2; //平行世界（对齐 WorldType_ParallelWorld）
+}
+
+// @desc 玩家在地图中出生位置类型
+enum EnmBornPosType
+{
+    ENM_BORN_SAVE_POINT  = 0; //使用保存点
+    ENM_BORN_POSITION    = 1; //使用坐标
+    ENM_BORN_DEFAULT_POS = 2; //使用地图默认出生点
+    ENM_BORN_TELEPORT    = 3; //使用传送点
+}
+
+// @desc 周期类型
+enum EnmPeriodType
+{
+    ENM_PERIOD_NONE    = 0; // 无
+    ENM_PERIOD_DAILY   = 1; // 天
+    ENM_PERIOD_WEEKLY  = 2; // 周
+    ENM_PERIOD_MONTHLY = 3; // 月
+    ENM_PERIOD_FOREVER = 4; // 永久
+}
+
+// @desc 任务action更新类型
+enum EnmTaskActionUpdateType
+{
+    ETASK_ACTION_UPDATE_TYPE_NORMAL  = 0; //正常任务进度更新
+    ETASK_ACTION_UPDATE_TYPE_NEW     = 1; //新任务接取
+    ETASK_ACTION_UPDATE_TYPE_FINISH  = 2; //任务完成
+    ETASK_ACTION_UPDATE_TYPE_FAIL    = 3; //任务step失败回退
+    ETASK_ACTION_UPDATE_TYPE_RECONNECT   = 4; //弱网重连
+    ETASK_ACTION_UPDATE_TYPE_REMOVED = 5; //任务被移除（真·失败）
+    ETASK_ACTION_UPDATE_TYPE_ACTIVATE = 6; //任务激活
+    ETASK_ACTION_UPDATE_TYPE_RESET    = 7; //任务重置
+}
+
+// @desc 待接取任务数据变更推送的类型
+enum ETaskAcceptInfoNtfType
+{
+    ETaskAcceptInfoNtfType_Null          = 0;
+    ETaskAcceptInfoNtfType_Unlock        = 1; // task 刚被解锁，task_accept_infos 给出该 task 的初始 TaskAcceptInfo
+    ETaskAcceptInfoNtfType_CondUpdate    = 2; // 已解锁 task 的 finished_cond_id 集合发生变化
+    ETaskAcceptInfoNtfType_Remove        = 3; // task 在配表中失效，客户端从列表摘除
+    ETaskAcceptInfoNtfType_AcceptSuccess = 4; // task 已成功接取，客户端从列表摘除
+}
+
+enum EMailType
+{
+    ENM_MAIL_TYPE_INVALID  = 0;
+    ENM_MAIL_TYPE_SYS      = 1; // 系统邮件
+    ENM_MAIL_TYPE_TEMPLATE = 2; // 模板邮件
+}
+
+enum FenceEventType
+{
+    ENM_FENCE_EVENT_INVALID = 0;
+    ENM_FENCE_EVENT_NAME    = 1;
+    ENM_FENCE_EVENT_CMT     = 2;
+    ENM_FENCE_EVENT_ART     = 3;
+    ENM_FENCE_EVENT_CHAT    = 4;
+    ENM_FENCE_EVENT_MAX     = 5;
+}
+
+enum EBattleType
+{
+    ENM_BATTLE_TYPE_INVALID  = 0;
+    ENM_BATTLE_TYPE_EXPOSE   = 1; // 揭发战
+    ENM_BATTLE_TYPE_PATROL   = 2; // 巡逻战
+    ENM_BATTLE_TYPE_WORLD_BOSS = 3; //世界boss
+    ENM_BATTLE_TYPE_BOSS = 4; // 灰姑娘
+    ENM_BATTLE_TYPE_REPEAT_DUNGEON = 5; // 复刷副本
+    ENM_BATTLE_TYPE_WEEK_DUNGEON = 6; // 周副本
+    ENM_BATTLE_TYPE_WANTED = 7; // 通缉令
+    ENM_BATTLE_TYPE_HORDE = 8; // 尸潮
+    ENM_BATTLE_TYPE_WORLD_DUNGEON = 9; // 大世界副本
+    ENM_BATTLE_TYPE_ABYSS = 10; // 深渊
+    ENM_BATTLE_TYPE_MAX      = 11;
+}
+
+enum EBattleResultType
+{
+    ENM_BATTLE_RESULT_TYPE_INVALID  = 0;
+    ENM_BATTLE_RESULT_TYPE_SUCCESS   = 1; // 成功
+    ENM_BATTLE_RESULT_TYPE_DEAD_FAIL   = 2; // 全死失败
+    ENM_BATTLE_RESULT_TYPE_TIMEOUT_FAIL = 3; // 超时失败
+    ENM_BATTLE_RESULT_TYPE_FORCE_FAIL = 4; // 强制失败
+    ENM_BATTLE_RESULT_TYPE_RECHALLENGE = 5; // 重新挑战
+}
+
+// @desc 关卡结束结果（深渊房间 / 副本结束埋点共用，区分入战前/入战后玩家主动放弃与重新挑战）
+enum EnmStageEndResult
+{
+    ENM_STAGE_END_RESULT_INVALID          = 0;
+    ENM_STAGE_END_RESULT_SUCCESS          = 1; // 成功
+    ENM_STAGE_END_RESULT_DEAD_FAIL        = 2; // 全死失败
+    ENM_STAGE_END_RESULT_TIMEOUT_FAIL     = 3; // 超时失败
+    ENM_STAGE_END_RESULT_FORCE_FAIL_PRE   = 4; // 强制失败（入战前玩家主动放弃）
+    ENM_STAGE_END_RESULT_FORCE_FAIL_POST  = 5; // 强制失败（入战后玩家主动放弃）
+    ENM_STAGE_END_RESULT_RECHALLENGE_PRE  = 6; // 重新挑战（入战前 esc 选重新挑战）
+    ENM_STAGE_END_RESULT_RECHALLENGE_POST = 7; // 重新挑战（入战后 esc 选重新挑战）
+}
+// @desc 步骤状态枚举
+enum EnmWantedStepStatus
+{
+    ENM_WSS_START = 0; //已开始
+    ENM_WSS_FINISHED = 1;//步骤已完成
+}
+
+// @desc 肉鸽宝石埋点操作类型（schema_wanted.proto :: WantedGemEquip.operation_type）
+enum EnmWantedGemOperationType
+{
+    ENM_WANTED_GEM_OP_INVALID = 0;
+    ENM_WANTED_GEM_OP_REMOVE = 1; // 卸下
+    ENM_WANTED_GEM_OP_REPLACE = 2; // 替换（含装新颗 / 自动装配 / 手动整组替换 / 角色继承）
+}
+
+// @desc 肉鸽宝石埋点装备方式（schema_wanted.proto :: WantedGemEquip.equiptype），由埋点函数从 DBOneWanted.gem_auto_equip_off 派生
+enum EnmWantedGemEquipType
+{
+    ENM_WANTED_GEM_EQUIP_INVALID = 0;
+    ENM_WANTED_GEM_EQUIP_AUTO = 1; // 自动（gem_auto_equip_off=false）
+    ENM_WANTED_GEM_EQUIP_MANUAL = 2; // 手动（gem_auto_equip_off=true）
+}
+
+// @desc 房子状态
+enum EnmHouseState
+{
+    ENM_HOUSE_STATE_INVALID = 0; // 未解锁
+    ENM_HOUSE_STATE_UNLOCKED = 1; // 已发现 相当于已解锁
+    ENM_HOUSE_STATE_PURCHASED = 2; // 已购买
+    ENM_HOUSE_STATE_OPEN = 3; // 已营业
+}
+
+// @desc guide状态
+enum EnmGuideState
+{
+    ENM_GUIDE_STATE_INVALID = 0; // 未开始
+    ENM_GUIDE_STATE_READED = 1; // 引导已读
+}
+
+// @desc 临时编队类型
+enum EnmTmpTeamType
+{
+    ENM_TMP_TEAM_TYPE_NONE = 0; // 无效
+    ENM_TMP_TEAM_TYPE_DUNGEON = 2; // 副本编队      DungeonTeamType_WorldDungeon类型，
+    // 非DungeonType_WorldBoss、DungeonType_ZombieWave、DungeonType_WorldRepeatableDungeons、DungeonType_WorldSpecialTime。切图时退出
+    ENM_TMP_TEAM_TYPE_WANTED = 3; // 通缉令编队         GameLuaModuleType_WantedPoster强绑定，切图时退出
+    ENM_TMP_TEAM_TYPE_ABYSS = 5; // 深渊编队    GameLuaModuleType_Dungeon强绑定，切图时退出
+    ENM_TMP_TEAM_TYPE_WORLD = 6; // 大世界区域临时编队  跳图退出，客户端主动退出，客户端请求进入
+    ENM_TMP_TEAM_TYPE_MAP = 7; // 平行世界临时编队    切地图退出，客户端切同地图删除旧的，任务重置，客户端请求进入，服务器切地图进入
+    ENM_TMP_TEAM_TYPE_DUNGEON_CONFIG = 8; // 副本配置编队（临时角色） DungeonTeamType_ConfigTeam类型，切图时退出。登录退出
+    ENM_TMP_TEAM_TYPE_MAX = 9; // 最大值
+}
+
+// @desc 奖励显示类型
+enum EnmAwardShowType
+{
+    ENM_AST_NONE = 0; // 无效
+    ENM_AST_LEFT_DOWN = 1; // 左下角小弹窗
+    ENM_AST_MIDDLE = 2; // 界面中间弹窗
+    ENM_AST_SCREEN = 3; // 全屏
+}
+
+// @desc 赛道状态
+enum EnmTrackState
+{
+    ENM_TRACK_STATE_INVALID = 0; // 无效
+    ENM_TRACK_STATE_LOCKED = 1; // 已锁定
+    ENM_TRACK_STATE_UNLOCKED = 2; // 已解锁
+}
+
+// @desc 赛道奖励类型（按名次）
+enum EnmTrackRewardType
+{
+    ENM_TRACK_REWARD_TYPE_INVALID = 0;  // 无效
+    ENM_TRACK_REWARD_TYPE_1ST = 1;      // 第1名奖励
+    ENM_TRACK_REWARD_TYPE_2ND = 2;      // 第2名奖励
+    ENM_TRACK_REWARD_TYPE_3RD = 3;      // 第3名奖励
+}
+
+// @desc 活动状态
+enum EnmActivityState
+{
+    ENM_ACTIVITY_STATE_NONE = 0;
+    ENM_ACTIVITY_STATE_LOCKED = 1;     // 未解锁
+    ENM_ACTIVITY_STATE_UNLOCKABLE = 2; // 可解锁
+    ENM_ACTIVITY_STATE_RUNNING = 3;    // 进行中（已解锁）
+    ENM_ACTIVITY_STATE_COMPLETED = 4;  // 已完成（活动进度或奖励已完成）
+    ENM_ACTIVITY_STATE_ENDED = 5;      // 已结束
+}
+
+// @desc 图鉴解锁状态
+enum EnmCompendiumUnlockState
+{
+    ENM_CUS_LOCKED = 0; // 未解锁
+    ENM_CUS_COLLECTING = 1; // 收集中
+    ENM_CUS_UNLOCKED = 2; // 已解锁
+}
+
+// @desc NPC 交互记录状态（双端协议枚举；DBNpcInteractRecord 与 cs_npc_interact_record.proto 共用）
+enum EnmNpcInteractRecordState
+{
+    ENM_NPC_INTERACT_RECORD_STATE_INVALID = 0;  // 未指定/非法，服务器不处理
+    ENM_NPC_INTERACT_RECORD_STATE_STARTED = 1;  // NPC 交互已开始
+    ENM_NPC_INTERACT_RECORD_STATE_FINISHED = 2; // NPC 交互已成功完成
+}
+
+// @desc 观察收集品状态
+enum EnmObserveCollectibleState
+{
+    ENM_OCS_NOT_OBSERVED = 0; // 未观察
+    ENM_OCS_MARKED = 1; // 留标观察
+    ENM_OCS_FULLY_OBSERVED = 2; // 彻底观察
+}
+
+
+// @desc 收集品升级原因
+enum EnmLevelUpReason
+{
+    ENM_LUR_UNKNOWN = 0; // 未知原因
+    ENM_LUR_REASON_OBSERVE = 1; // 观察收集品
+    ENM_LUR_REASON_SUBMIT = 2; // 提交收集品
+}
+
+// @desc 红点变化通知类型
+enum EnmRedPointChangeNotifyType
+{
+    ENM_RP_CNT_NONE = 0; // 无效
+    ENM_RP_CNT_ADD = 1; // 增加红点
+    ENM_RP_CNT_REMOVE = 2; // 移除红点
+}
+
+// @desc 好感度
+enum EnmAffinityUpdateType
+{
+    ENM_AFFINITY_UPDATE_TYPE_NULL = 0; // 无
+    ENM_AFFINITY_UPDATE_TYPE_CHARACTER = 1; // 单个角色
+    ENM_AFFINITY_UPDATE_TYPE_TEAM = 2; // 编队
+    ENM_AFFINITY_UPDATE_TYPE_GIFT = 3; // 送礼 客户端用
+    ENM_AFFINITY_UPDATE_TYPE_ASSISTANT = 4; // 助手npc 客户端用
+}
+
+// @desc 策划眼中的分类方式(无法理解并且阻止策划)
+enum EnmDungeonsSystemType
+{
+    EST_INVALID = 0;   // 无
+    EST_DUNGEONS = 1;   // 副本系统
+    EST_ABYSS = 2; // 深渊系统
+}
+
+// @desc 案件回溯类型
+enum EnmCaseBackType
+{
+    ENM_CASE_BACK_TYPE_NONE = 0; // 无效
+    ENM_CASE_BACK_TYPE_ROLLBACK = 1; // 回滚
+    ENM_CASE_BACK_TYPE_TRACEBACK = 2; // 回溯
+}
+
+// @desc letter状态
+enum EnmLetterState
+{
+    ENM_LETTER_STATE_NONE = 0; // 无
+    ENM_LETTER_STATE_UNREAD = 1; // 未读
+    ENM_LETTER_STATE_READ = 2; // 已读
+    ENM_LETTER_STATE_REPLIED = 3; // 已回复
+}
+
+// 告示板栏位状态
+enum EnmHuntBoardColumnStatus
+{
+    ENM_HUNT_BOARD_COLUMN_INVALID       = 0;
+    ENM_HUNT_BOARD_COLUMN_AVAILABLE     = 1;    // 有通缉令可接取
+    ENM_HUNT_BOARD_COLUMN_WAIT_REFRESH  = 2;    // 接取后开始刷新
+    ENM_HUNT_BOARD_COLUMN_EMPTY         = 3;    // 无通缉令可刷出（全部完成）
+}
+
+// 玩家持有通缉令状态
+enum EnmHuntStatus
+{
+    ENM_HUNT_STATUS_INVALID     = 0;
+    ENM_HUNT_STATUS_ACCEPTED    = 1;    // 已接取（正在进行）
+    ENM_HUNT_STATUS_PENDING     = 2;    // 待接取（录入手册/放弃后进入）
+    ENM_HUNT_STATUS_COMPLETED   = 3;    // 已完成
+}
+
+// 玩家接取通缉令类型
+enum EnmHuntAcceptType
+{
+    ENM_HUNT_ACCEPT_TYPE_INVALID   = 0;
+    ENM_HUNT_ACCEPT_TYPE_BOARD = 1;      // 告示板
+    ENM_HUNT_ACCEPT_TYPE_DIALOG = 2;      // 对话
+    ENM_HUNT_ACCEPT_TYPE_ITEMUSE = 3;      // 使用道具
+    ENM_HUNT_ACCEPT_TYPE_SYSTEM = 4;      // 系统发放
+}
+
+// 调查节点状态
+enum EnmHuntNodeStatus
+{
+    ENM_HUNT_NODE_STATUS_INVALID     = 0;
+    ENM_HUNT_NODE_STATUS_ACTIVE      = 1;    // 激活未完成
+    ENM_HUNT_NODE_STATUS_COMPLETED   = 2;    // 激活已完成
+    ENM_HUNT_NODE_STATUS_ABANDONED   = 3;    // 弃置
+}
+
+// 通缉令数据变更操作类型
+enum EnmHuntUpdateType
+{
+    ENM_HUNT_UPDATE_TYPE_INVALID    = 0;
+    ENM_HUNT_UPDATE_TYPE_ADD        = 1;    // 新增
+    ENM_HUNT_UPDATE_TYPE_DELETE     = 2;    // 删除
+    ENM_HUNT_UPDATE_TYPE_UPDATE     = 3;    // 更新
+}
+
+// @desc 进度业务类型
+enum EnmProgressBussinessType
+{
+    ENM_PROGRESS_BUSSINESS_TYPE_NONE = 0;          // 无业务
+    ENM_PROGRESS_BUSSINESS_TYPE_NEWBIE = 1;        // 前期历程
+    ENM_PROGRESS_BUSSINESS_TYPE_NEWBIE_STAGE = 2;   // 前期历程阶段
+    ENM_PROGRESS_BUSSINESS_TYPE_ACHIEVEMENT = 3;   // 成就系统
+    ENM_PROGRESS_BUSSINESS_TYPE_DAILY_MISSION = 4;  // 每日任务
+    ENM_PROGRESS_BUSSINESS_TYPE_UNLOCK_CONDITION = 5; // 解锁系统-解锁条件
+    ENM_PROGRESS_BUSSINESS_TYPE_UNLOCK_FEATURE = 6; // 解锁系统-功能解锁
+    ENM_PROGRESS_BUSSINESS_TYPE_MAIL = 7; // 邮件系统
+    ENM_PROGRESS_BUSSINESS_TYPE_TASK_ACTIVITY = 8; // 任务活动
+    ENM_PROGRESS_BUSSINESS_TYPE_COFFEE = 9;        // 咖啡制作-关卡解锁
+    ENM_PROGRESS_BUSSINESS_TYPE_COFFEE_INGRE = 10;  // 咖啡制作-原料解锁
+    ENM_PROGRESS_BUSSINESS_TYPE_COFFEE_ADD_INS = 11; // 咖啡制作-配料解锁
+    ENM_PROGRESS_BUSSINESS_TYPE_WANTED_NARRATIVE = 12; // 通缉令叙事解锁
+    ENM_PROGRESS_BUSSINESS_TYPE_BIG_MONTH_CARD = 13; // 战令(大月卡)事件
+    ENM_PROGRESS_BUSSINESS_TYPE_STORE = 14;        // 商城累计获得道具条件
+    ENM_PROGRESS_BUSSINESS_TYPE_HOUSE_INTERIOR_TASK = 15; // 内景房产任务手册
+    ENM_PROGRESS_BUSSINESS_TYPE_HOUSE_BUTLER        = 16; // 内景房产管家技能解锁/升级条件
+    ENM_PROGRESS_BUSSINESS_TYPE_MAX = 17;          // 业务类型最大值
+}
+
+// @desc 临时角色来源类型
+enum EnmTmpCharacterSource
+{
+    ENM_TMP_CHARA_SOURCE_GM       = 0; // GM添加
+    ENM_TMP_CHARA_SOURCE_TMP_TEAM = 1; // 临时编队
+    ENM_TMP_CHARA_SOURCE_TRIAL    = 2; // 角色试用
+}
+
+// @desc 深渊结算原因
+enum EnmAbyssFinishReason
+{
+    ENM_ABYSS_FINISH_REASON_NORMAL  = 0; // 正常结束（is_win 任意；is_win=false 表示死亡或超时）
+    ENM_ABYSS_FINISH_REASON_GIVE_UP = 1; // 玩家主动放弃（is_win 必为 false）
+    ENM_ABYSS_FINISH_REASON_REPLAY  = 2; // 重新挑战（is_win 必为 false）
+}
+
+// @desc 账号欠款/封号标记状态。
+// 封号由 SDK 执行（账号级，SDK 在鉴权层拦登录、客服在 SDK 平台解封），游戏服不再据此拦登录、也不负责解封：
+// 2/3/4 只是「游戏服已向 SDK 发起封号」的标记，供购买门禁、客户端通知与审计使用，玩家能登录即视为已被解封，
+// 登录时 2/3/4 一律归 0（见 charge_spec.md）。
+enum EnmChargeDebtState
+{
+    ENM_CHARGE_DEBT_STATE_NORMAL = 0; // 正常
+    ENM_CHARGE_DEBT_STATE_DEBT_RESTRICTED = 1; // 欠款受限（宽限期内，可登录、限制消费与权益购买）
+    ENM_CHARGE_DEBT_STATE_TEMP_BANNED = 2; // 欠款封号标记：宽限期到期后封号 RPC 成功时写入
+    ENM_CHARGE_DEBT_STATE_PERM_BANNED = 3; // 拒付封号标记：累计拒付达阈值后封号 RPC 成功时写入；刷新不会产生
+    ENM_CHARGE_DEBT_STATE_UNBAN_PENDING = 4; // 欠款封号标记下欠款已还清（等待客服在 SDK 解封）；仅作标记，不拦登录
+}
+
+// @desc 私聊禁言原因（后台禁言时指定；cs_chat.proto ChatMuteInfo.reason 使用）
+enum EnmChatMuteReason
+{
+    ENM_CHAT_MUTE_REASON_INVALID  = 0;
+    ENM_CHAT_MUTE_REASON_AD_SPAM  = 1;  // 广告 / 刷屏
+    ENM_CHAT_MUTE_REASON_ABUSE    = 2;  // 辱骂 / 人身攻击
+    ENM_CHAT_MUTE_REASON_ILLEGAL  = 3;  // 违规言论(政治 / 色情 / 违法)
+    ENM_CHAT_MUTE_REASON_FRAUD    = 4;  // 诈骗 / 交易欺诈
+    ENM_CHAT_MUTE_REASON_REPORTED = 5;  // 被多人举报
+    ENM_CHAT_MUTE_REASON_OTHER    = 99; // 其他
+}

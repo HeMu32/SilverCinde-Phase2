@@ -1,0 +1,185 @@
+syntax = "proto3";
+package msg;
+
+import "comm_data.proto";
+
+// 战令档位(档位购买走 cs_charge，本协议只反映玩家当前档位)
+enum EnmBigMonthCardGrade {
+    ENM_BIG_MONTH_CARD_GRADE_NONE  = 0; // 未购买
+    ENM_BIG_MONTH_CARD_GRADE_PAID  = 1; // 付费基础档
+    ENM_BIG_MONTH_CARD_GRADE_PRIME = 2; // 付费豪华档
+}
+
+// @desc 战令周期信息(支持热更)
+message BigMonthCardPeriodInfo {
+    uint32 period_id    = 1; // 周期id
+    uint32 start_time   = 2; // 开始时间戳
+    uint32 end_time     = 3; // 结束时间戳
+    uint32 buy_end_time = 4; // 购买截止时间
+    EnmBigMonthCardGrade grade = 5; // 战令档位
+}
+
+// @desc 战令事件配置(支持热更)
+message BigMonthCardEventCfg
+{
+    uint32 id             = 1;  // 事件id
+    uint32 event_period   = 2;  // 周期，按天/周重置
+    uint32 sub_type       = 3;  // 全局事件ID
+    uint32 need_count     = 4;  // 所需进度
+    repeated bytes args   = 5;  // 事件参数
+    uint32 add_exp        = 6;  // 完成可获战令经验
+    bool   is_charge_show = 7;  // 是否付费可见
+    uint32 pre_condition  = 8;  // 前置解锁(参考 P_UnlockFeatureTable)
+    uint32 jump_id        = 9;  // 跳转ID(0=不可跳转,显示"进行中")
+    uint32 sort_weight    = 10; // 权重排序
+}
+
+// @desc 单个战令事件(支持热改)
+message BigMonthCardEvent
+{
+    BigMonthCardEventCfg cfg = 1; // 事件配置
+    // 进度，客户端按 progress >= need_count 显示可领取。
+    // 注意：服务端的可领判定用的是 DB 里独立的 is_finish 位(本协议不下发)，二者由
+    // OnProgressUpdate / 跨天跨周重置同步维护。若出现不一致，服务端会回 EVENT_NOT_FINISH
+    uint32 progress = 2;
+    bool claimed = 3; // 是否已领取
+}
+
+// @desc 单个档位奖励槽位(某一级下的一种类型)
+message BigMonthCardRewardSlot
+{
+    // 奖励档位。服务端只会下发 0=免费 / 1=付费基础档 两种：
+    // 豪华档权益是购档时一次性发放(P_BigMonthCardPeriodTable.HighChargeAwardList)，不占等级槽位，
+    // 因此 2=付费豪华档 不会作为槽位档位出现(DB 的 claimed_mask 也只有 2 个 bit)
+    EnmBigMonthCardGrade reward_grade = 1;
+    bool unlocked = 2; // 是否已解锁
+    bool claimed = 3; // 是否已领取
+}
+
+// @desc 单个战令奖励
+message BigMonthCardReward
+{
+    uint32 level = 1;     // 奖励等级（付费和免费的奖励每个都是唯一的）
+    repeated BigMonthCardRewardSlot slots = 2; // 这一级下存在的档位(免费 Free; 付费Paid)
+}
+
+// @desc 战令数据
+message BigMonthCardData
+{
+    EnmBigMonthCardGrade grade          = 1; // 战令档位
+    uint32 level                         = 2; // 当前等级(0 ~ MaxLevel，0 = 本期尚未升过级，无任何等级奖励解锁)
+    uint32 exp                           = 3; // 当前等级已有经验
+    uint32 total_daily_exp               = 4; // 每日经验获取数量
+    uint32 total_weekly_exp              = 5; // 每周经验获取数量
+    repeated BigMonthCardReward rewards  = 6; // 奖励情况
+    repeated BigMonthCardEvent events    = 7; // 战令事件进度情况
+}
+
+// BP的购买走商城的充值，订单发货后开通BP并通知客户端
+
+// @desc 请求战令全量数据
+// @cmd CS_BIG_MONTH_CARD_DATA_REQ
+message CS_Big_Month_Card_Data_Req
+{
+    // 本次进入战令系统到退出的唯一行为id(trace id),埋点使用。
+    // 服务端在此缓存，后续 BUY_LEVEL / CLAIM_AWARD 的埋点都写这个值，服务端不据此改变行为
+    uint64 action_id = 1;
+}
+
+// @desc 返回战令全量数据
+// @cmd SC_BIG_MONTH_CARD_DATA_RSP
+message SC_Big_Month_Card_Data_Rsp
+{
+    int32 result = 1;
+    BigMonthCardData data = 2;
+}
+
+// @desc 战令数据变化通知(如订单发货后)
+// @cmd SC_BIG_MONTH_CARD_DATA_NTF
+message SC_Big_Month_Card_Data_Ntf
+{
+    BigMonthCardData data = 1;
+}
+
+// @desc 请求战令周期信息
+// @cmd CS_BIG_MONTH_CARD_PERIOD_REQ
+message CS_Big_Month_Card_Period_Req
+{
+}
+
+// @desc 返回战令周期信息
+// @cmd SC_BIG_MONTH_CARD_PERIOD_RSP
+message SC_Big_Month_Card_Period_Rsp
+{
+    int32 result = 1;
+    BigMonthCardPeriodInfo period       = 2; // 战令周期信息
+}
+
+// @desc 战令周期信息通知
+// @cmd SC_BIG_MONTH_CARD_PERIOD_NTF
+message SC_Big_Month_Card_Period_Ntf
+{
+    BigMonthCardPeriodInfo period       = 1; // 战令周期信息
+}
+
+// @desc 购买战令等级(走的是游戏货币购买)
+// @cmd CS_BIG_MONTH_CARD_BUY_LEVEL_REQ
+message CS_Big_Month_Card_Buy_Level_Req
+{
+    uint32 buy_level = 1; // 一次性购买等级数(1~至MAX)
+    uint32 original = 2; // 入口来源(1-战令主界面 2-战令事件页面),埋点使用
+}
+
+// @desc 返回购买战令等级
+// @cmd SC_BIG_MONTH_CARD_BUY_LEVEL_RSP
+message SC_Big_Month_Card_Buy_Level_Rsp
+{
+    int32  result       = 1;
+    BigMonthCardData data = 2; // 购买成功直接全量通知
+}
+
+// @desc 领取单条奖励(点击奖励 ICON)
+// @cmd CS_BIG_MONTH_CARD_CLAIM_AWARD_REQ
+message CS_Big_Month_Card_Claim_Award_Req
+{
+    uint32 level = 1; // 领取指定等级奖励
+    bool claim_auto = 2; // 是否领取所有
+}
+
+// @desc 返回领取单条奖励
+// @cmd SC_BIG_MONTH_CARD_CLAIM_AWARD_RSP
+message SC_Big_Month_Card_Claim_Award_Rsp
+{
+    int32  result                 = 1;
+    repeated uint32 level         = 2;
+    bool claim_auto               = 3;
+    repeated ItemIdCount awarded  = 4; // 实际发放(trick_trigger=false 时同批道具另发一条 SC_AWARD_SHOW_NTF 驱动展示弹窗)
+    bool   trick_trigger          = 5; // 是否触发付费推荐弹窗。为 true 时服务端不再下发 SC_AWARD_SHOW_NTF /
+                                       // SC_PRECIOUS_AWARD_SHOW_NTF(避免与推荐弹窗抢屏)，展示改由本包 awarded 驱动
+}
+
+// @desc 领取战令事件经验
+// @cmd CS_BIG_MONTH_CARD_CLAIM_EVENT_EXP_REQ
+message CS_Big_Month_Card_Claim_Event_Exp_Req
+{
+    uint32 event_id = 1; // 领取指定event的经验
+    bool claim_auto = 2; // 是否领取所有
+}
+
+// @desc 返回领取战令事件经验
+// @cmd SC_BIG_MONTH_CARD_CLAIM_EVENT_EXP_RSP
+message SC_Big_Month_Card_Claim_Event_Exp_Rsp
+{
+    int32  result             = 1;
+    repeated uint32 event_id  = 2; // 本次领取的事件ID
+    bool claim_auto           = 3; // 是否领取所有
+    uint32 total_exp          = 4; // 本次领取的总经验 (可能被上限截断)
+    uint32 new_level          = 5; // 获取经验后战令的等级
+    uint32 new_exp            = 6; // 获取经验后战令当前等级的经验
+}
+
+// @desc 战令配置热加载 (客户端重新请求数据)
+// @cmd SC_BIG_MONTH_CARD_RELOAD_NTF
+message SC_Big_Month_Card_Reload_Ntf
+{
+}

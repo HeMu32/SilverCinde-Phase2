@@ -1,0 +1,92 @@
+syntax = "proto3";
+
+package msg;
+
+// @desc 闯关活动单关数据
+message ChallengeStageLevelData
+{
+    uint32 level_id = 1;    // 关卡ID
+    uint32 best_score = 2;  // 历史最高分
+    repeated uint32 index_star = 3; // 本关完成的哪几个星（历史并集，非空=已通关）
+    uint64 unlock_time = 4; // 该关解锁绝对时间戳（秒）；0 = 无时间门，客户端据此显示倒计时
+}
+
+// @desc 闯关活动领奖状态（不含配置表数据，客户端据 reward_id 查配置表）
+message ChallengeStageRewardInfo
+{
+    uint32 reward_id = 1;   // 奖励行ID（客户端据 id 查 P_ChallengeStageActivityReward 取关卡列表/分数/奖励物品）
+    bool is_completed = 2;  // 领取条件是否已达成（LevelIDList 各关 best_score 之和 ≥ Score）
+    bool has_claimed = 3;   // 是否已领取
+}
+
+// @desc 闯关活动数据请求
+// @cmd CS_CHALLENGE_STAGE_DATA_REQ
+message CS_ChallengeStage_Data_Req
+{
+    uint32 activity_id = 1; // 活动id
+}
+
+// @desc 闯关活动数据返回
+// @cmd SC_CHALLENGE_STAGE_DATA_RSP
+message SC_ChallengeStage_Data_Rsp
+{
+    int32 result = 1; // 返回结果
+    uint32 activity_id = 2; // 活动id
+    repeated ChallengeStageLevelData level_datas = 3; // 各关数据
+    repeated ChallengeStageRewardInfo reward_states = 4; // 各领奖行状态（含已领/可领，服务端实时填充）
+    uint32 last_level_id = 5; // 上次进入的关卡ID（0=从未进入；结算后仍保留，供客户端定位上次玩的关）
+}
+
+// @desc 开始关卡请求
+// @cmd CS_CHALLENGE_STAGE_START_LEVEL_REQ
+message CS_ChallengeStage_Start_Level_Req
+{
+    uint32 activity_id = 1; // 活动id
+    uint32 level_id = 2;    // 关卡id
+}
+
+// @desc 开始关卡返回
+// @cmd SC_CHALLENGE_STAGE_START_LEVEL_RSP
+message SC_ChallengeStage_Start_Level_Rsp
+{
+    int32 result = 1; // 返回结果
+    uint32 activity_id = 2; // 活动id
+    uint32 level_id = 3; // 关卡id
+}
+
+// @desc 结束关卡上报分数请求
+// @cmd CS_CHALLENGE_STAGE_FINISH_LEVEL_REQ
+message CS_ChallengeStage_Finish_Level_Req
+{
+    uint32 activity_id = 1; // 活动id
+    uint32 level_id = 2;    // 关卡id
+    uint32 score = 3;        // 本次得分
+}
+
+// @desc 结束关卡返回
+// @cmd SC_CHALLENGE_STAGE_FINISH_LEVEL_RSP
+message SC_ChallengeStage_Finish_Level_Rsp
+{
+    int32 result = 1;       // 返回结果
+    uint32 activity_id = 2;  // 活动id
+    uint32 level_id = 3;     // 关卡id
+    repeated uint32 index_star = 4; // 本次完成的哪几个星
+    bool is_new_best = 5;    // 是否刷新历史最高分
+}
+
+// @desc 领取闯关奖励请求（一键领取本活动所有可领奖）
+// @cmd CS_CHALLENGE_STAGE_REWARD_REQ
+message CS_ChallengeStage_Reward_Req
+{
+    uint32 activity_id = 1; // 活动id，领取该活动所有可领奖励
+}
+
+// @desc 领取闯关奖励返回
+// @cmd SC_CHALLENGE_STAGE_REWARD_RSP
+message SC_ChallengeStage_Reward_Rsp
+{
+    int32 result = 1; // 返回结果
+    uint32 activity_id = 2; // 活动id
+    repeated uint32 reward_ids = 3; // 本次成功领取的奖励行ID列表（物品到账由通用 SC_Item_Bag_Change_Ntf 下发）
+}
+ 

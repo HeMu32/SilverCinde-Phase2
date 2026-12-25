@@ -1,0 +1,19 @@
+syntax = "proto3";
+package msg;
+
+// 角色快照（内网工具，按 world 开关启用；开关见 GlobalData.Servers.role_snapshot_enable）
+
+// @desc 把 dbsvr 当前缓存的全部角色快照（最多 5 份）保存为一个批次
+// @cmd CS_ROLE_SNAPSHOT_SAVE_REQ
+message CS_Role_Snapshot_Save_Req
+{
+}
+
+// @desc 保存角色快照结果
+// @cmd SC_ROLE_SNAPSHOT_SAVE_RSP
+message SC_Role_Snapshot_Save_Rsp
+{
+    int32  result      = 1; // 0=成功；ENM_TEXT_ROLE_SNAPSHOT_* 见 EnmTextCode
+    uint32 item_count  = 2; // 本批次包含的快照份数（成功时有效）
+    uint32 batch_count = 3; // 该角色当前的批次总数（成功与 NO_NEW 时有效）
+}

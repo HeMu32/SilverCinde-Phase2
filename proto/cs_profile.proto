@@ -1,0 +1,254 @@
+syntax = "proto3";
+package msg;
+
+import "cs_character.proto";
+import "cs_talent.proto";
+import "comm_data.proto";
+import "comm_macro.proto";
+import "cs_equipment.proto";
+import "cs_constellation.proto";
+
+// @desc 展示角色简略数据
+message DisplayCharacterBriefData
+{
+    uint64 inst_id = 1;                             // 角色唯一ID
+    uint32 character_id = 2;                        // 角色表格ID
+    int32 level = 3;                                // 角色等级
+    int32 constellation = 4;                        // 命座激活数量
+    uint32 skin_id = 5;                             // 当前使用的皮肤ID（0为默认皮肤）
+}
+
+// @desc 展示角色完整数据
+message DisplayCharacterData
+{
+    CharacterData character_data = 1;               // 本体数据
+    TalentInfo talent_data = 2;                     // 天赋数据
+    CmdMotiveData motive_data = 3;                   // 专武数据
+    repeated CmdEquipmentData equip_data_list = 4;  // 装备数据
+    ConstellationElem constellation_data = 5;       // 命座数据
+}
+
+// @desc 展示角色查询结果数据
+message DisplayCharacterQueryResult
+{
+    int32 result = 1;                                               // 结果
+    DisplayCharacterData display_character_data = 2;                // 展示角色完整数据
+}
+
+// @desc 名片平台数据
+message ProfilePlatformData
+{
+    EnmPlatID plat_id = 1;        // 玩家登录平台（服务端已归一，非法值下发 ENM_PID_UNKNOWN）
+    bytes channel_name = 2;       // 渠道名，取登录消息中的 channel_name
+    bytes channel_uid = 3;        // PS 登录时为 Sony accountId，取登录消息中的 channel_uid
+    bytes channel_username = 4;   // PS 登录时为 PSN Online ID，取登录消息中的 channel_username
+}
+
+// @desc 名片数据
+message ProfileData
+{
+    uint64 uid = 1;                                                 // 玩家唯一ID
+    bytes name = 2;                                                 // 玩家名
+    int32 name_code = 3;                                            // 玩家名数字识别码
+    int32 level = 4;                                                // 玩家等级
+    int32 head_icon_id = 5;                                         // 头像ID
+    int32 head_frame_id = 6;                                        // 头像框ID
+    int32 title_id = 7;                                             // 称号ID
+    int32 decoration_id = 8;                                        // 装饰ID
+    bytes introduction = 9;                                         // 简介
+    repeated DisplayCharacterBriefData display_character_list = 10; // 展示角色简略数据列表
+    bool show_game_progress = 11;                                   // 是否展示游戏进度
+    int32 world_level = 12;                                         // 世界等级
+    int32 character_unlock_count = 13;                              // 角色解锁数量
+    int32 motive_unlock_count = 14;                                 // 专武解锁数量
+    int32 intel_center_level = 15;                                  // 情报中心等级
+    int32 realty_level = 16;                                        // 房地产等级
+    int32 achievement_low_count = 17;                               // 初级成就达成数量
+    int32 achievement_middle_count = 18;                            // 中级成就达成数量
+    int32 achievement_high_count = 19;                              // 高级成就达成数量
+    ProfilePlatformData platform_data = 20;                          // 平台数据（新增字段，保留现有字段号兼容性）
+    // 该名片主人的「角色信息对外展示」设置，取值域 EnmProfileVisibility（0 = 所有人，即默认）。
+    // **简略名片与完整名片都会填**：客户端拿到简略名片就能就地判断「这张卡能不能点进详情」，
+    // 省掉一次注定被拒的 CS_PROFILE_QUERY_REQ 往返。服务端侧仍会独立判定一次，
+    // 客户端的就地拦截只是体验优化，不是安全边界。
+    int32 profile_visibility = 21;
+    // 性别。派生自创角时选定的角色性别（RoleBaseData.gender，创角后不可改），名片侧只读、
+    // 无设置协议。**整卡与简要名片（好友 / 搜索 / 推荐 / 聊天列表）两条链路都会填**。
+    // 尚未起名（未选性别）的号为 ENM_GENDER_INVALID(0)，客户端按「未知」渲染。
+    EnmGender gender = 22;
+}
+
+// @desc 名片查询结果数据
+message ProfileQueryResult
+{
+    int32 result = 1;                               // 结果
+    ProfileData profile_data = 2;                   // 名片数据
+}
+
+// @desc 请求-全量数据
+// @cmd  CS_PROFILE_FULL_DATA_REQ
+message CS_Profile_Full_Data_Req
+{
+}
+
+// @desc 响应-全量数据
+// @cmd  SC_PROFILE_FULL_DATA_RSP
+message SC_Profile_Full_Data_Rsp
+{
+    int32 result = 1;                               // 结果
+    ProfileData profile_data = 2;                   // 名片数据
+    repeated int32 unlocked_head_icon_list = 4;     // 已解锁的头像ID列表
+    repeated int32 unlocked_head_frame_list = 5;    // 已解锁的头像框ID列表
+    repeated int32 unlocked_title_list = 6;         // 已解锁的称号ID列表
+    repeated int32 unlocked_decoration_list = 7;    // 已解锁的装饰ID列表
+}
+
+// @desc 请求-名片查询
+// @cmd CS_PROFILE_QUERY_REQ
+message CS_Profile_Query_Req
+{
+    repeated uint64 uid_list = 1;                   // 玩家唯一ID列表
+}
+
+// @desc 响应-名片查询
+// @cmd SC_PROFILE_QUERY_RSP
+message SC_Profile_Query_Rsp
+{
+    int32 result = 1;                                   // 结果
+    repeated ProfileQueryResult query_result_list = 2;  // 名片数据列表
+}
+
+// @desc 请求-展示角色查询
+// @cmd CS_PROFILE_QUERY_DISPLAY_CHARACTERS_REQ
+message CS_Profile_Query_Display_Characters_Req
+{
+    uint64 uid = 1;                                 // 玩家唯一ID
+    repeated uint64 display_character_id_list = 2;  // 展示角色唯一ID列表
+}
+
+// @desc 响应-展示角色查询
+// @cmd SC_PROFILE_QUERY_DISPLAY_CHARACTERS_RSP
+message SC_Profile_Query_Display_Characters_Rsp
+{
+    int32 result = 1;                                               // 结果
+    uint64 uid = 2;                                                 // 玩家唯一ID
+    repeated DisplayCharacterQueryResult query_result_list = 3;     // 展示角色完整数据列表
+}
+
+// @desc 请求-更换头像
+// @cmd CS_PROFILE_CHANGE_HEAD_ICON_REQ
+message CS_Profile_Change_Head_Icon_Req
+{
+    int32 head_icon_id = 1;                         // 头像ID
+}
+
+// @desc 响应-更换头像
+// @cmd SC_PROFILE_CHANGE_HEAD_ICON_RSP
+message SC_Profile_Change_Head_Icon_Rsp
+{
+    int32 result = 1;                               // 结果
+    int32 head_icon_id = 2;                         // 头像ID
+}
+
+// @desc 请求-更换头像框
+// @cmd CS_PROFILE_CHANGE_HEAD_FRAME_REQ
+message CS_Profile_Change_Head_Frame_Req
+{
+    int32 head_frame_id = 1;                        // 头像框ID
+}
+
+// @desc 响应-更换头像框
+// @cmd SC_PROFILE_CHANGE_HEAD_FRAME_RSP
+message SC_Profile_Change_Head_Frame_Rsp
+{
+    int32 result = 1;                               // 结果
+    int32 head_frame_id = 2;                        // 头像框ID
+}
+
+// @desc 请求-更换称号
+// @cmd CS_PROFILE_CHANGE_TITLE_REQ
+message CS_Profile_Change_Title_Req
+{
+    int32 title_id = 1;                             // 称号ID（允许传 0 ，即不带称号）
+}
+
+// @desc 响应-更换称号
+// @cmd SC_PROFILE_CHANGE_TITLE_RSP
+message SC_Profile_Change_Title_Rsp
+{
+    int32 result = 1;                               // 结果
+    int32 title_id = 2;                             // 称号ID
+}
+
+// @desc 请求-更换装饰
+// @cmd CS_PROFILE_CHANGE_DECORATION_REQ
+message CS_Profile_Change_Decoration_Req
+{
+    int32 decoration_id = 1;                        // 装饰ID
+}
+
+// @desc 响应-更换装饰
+// @cmd SC_PROFILE_CHANGE_DECORATION_RSP
+message SC_Profile_Change_Decoration_Rsp
+{
+    int32 result = 1;                               // 结果
+    int32 decoration_id = 2;                        // 装饰ID
+}
+
+// @desc 请求-修改简介
+// @cmd CS_PROFILE_INTRODUCTION_REQ
+message CS_Profile_Introduction_Req
+{
+    bytes introduction = 1;                         // 简介
+}
+
+// @desc 响应-修改简介
+// @cmd SC_PROFILE_INTRODUCTION_RSP
+message SC_Profile_Introduction_Rsp
+{
+    int32 result = 1;                               // 结果；屏蔽词检测没拿到判定（超时 / 服务不可用）时为 ENM_TEXT_TEXT_CHECK_TIMEOUT（可重试，原签名不变）
+    bytes introduction = 2;                         // 简介
+}
+
+// @desc 请求-修改展示角色
+// @cmd CS_PROFILE_CHANGE_DISPLAY_CHARACTERS_REQ
+message CS_Profile_Change_Display_Characters_Req
+{
+    repeated uint64 display_character_id_list = 1;  // 展示角色唯一ID列表
+}
+
+// @desc 响应-修改展示角色
+// @cmd SC_PROFILE_CHANGE_DISPLAY_CHARACTERS_RSP
+message SC_Profile_Change_Display_Characters_Rsp
+{
+    int32 result = 1;                                               // 结果
+    repeated DisplayCharacterBriefData display_character_list = 2;  // 展示角色简略数据列表
+}
+
+// @desc 推送-头像解锁
+// @cmd SC_PROFILE_HEAD_ICON_UNLOCK_NTF
+message SC_Profile_Head_Icon_Unlock_Ntf
+{
+    repeated int32 unlocked_head_icon_list = 1;     // 新解锁的头像ID列表
+}
+
+// @desc 推送-头像框解锁
+// @cmd SC_PROFILE_HEAD_FRAME_UNLOCK_NTF
+message SC_Profile_Head_Frame_Unlock_Ntf
+{
+    repeated int32 unlocked_head_frame_list = 1;    // 新解锁的头像框ID列表
+}
+
+// @desc 推送-称号解锁
+// @cmd SC_PROFILE_TITLE_UNLOCK_NTF
+message SC_Profile_Title_Unlock_Ntf
+{
+    repeated int32 unlocked_title_list = 1;         // 新解锁的称号ID列表
+}
+
+// @desc 推送-装饰解锁
+// @cmd SC_PROFILE_DECORATION_UNLOCK_NTF
+message SC_Profile_Decoration_Unlock_Ntf
+{
+    repeated int32 unlocked_decoration_list = 1;    // 新解锁的装饰ID列表
+}

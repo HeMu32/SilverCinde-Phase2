@@ -1,0 +1,43 @@
+syntax = "proto3";
+package msg;
+
+// @desc 单个货币充值商品。本协议只下发数量与首充状态，不含价格；
+//       价格由客户端另行请求 CS_Charge_Goods_List，按 charge_id 关联
+message MoneyChargeGoodsInfo
+{
+    uint32 id                = 1; // 货币充值档位ID，等于 P_NewChargeMoneyTable.ID
+    uint32 charge_id         = 2; // 付费商品ID，等于 P_ChargeTable.ID，下单传给 CS_Charge_Goods_Order、并据此关联充值列表取价
+    uint32 item_id           = 3; // 发放的货币道具ID
+    uint32 base_num          = 4; // 基础发放数量
+    uint32 double_bonus_num  = 5; // 首充双倍额外发放数量
+    uint32 bonus_num         = 6; // 常规额外发放数量
+    bool   is_first_charge   = 7; // true 表示本档下一笔按首充发 base_num+double_bonus_num，false 表示发 base_num+bonus_num
+    bool   system_disable    = 8; // 该档位被运营关闭, 关闭的档位仍留在全量列表里、不从列表移除；下单会被拒绝并回 ENM_TEXT_SYSTEM_DISABLED_BY_ADMIN。
+}
+
+// @desc 请求货币充值商品列表
+// @cmd CS_MONEY_CHARGE_GOODS_LIST_REQ
+message CS_Money_Charge_Goods_List_Req
+{
+}
+
+// @desc 返回货币充值商品列表
+// @cmd SC_MONEY_CHARGE_GOODS_LIST_RSP
+message SC_Money_Charge_Goods_List_Rsp
+{
+    int32 result = 1;                          // 返回结果
+    repeated MoneyChargeGoodsInfo goods_list = 2; // 全量档位列表，按 id 升序
+}
+
+// @desc 货币充值商品列表变化通知。首充双倍被消耗、跨过重置点导致状态清空、欠款受限资格翻转（进入/退出 DEBT_RESTRICTED）、或档位被运营禁用/解禁时推送全量列表
+// @cmd SC_MONEY_CHARGE_GOODS_LIST_NTF
+message SC_Money_Charge_Goods_List_Ntf
+{
+    repeated MoneyChargeGoodsInfo goods_list = 1; // 全量档位列表，按 id 升序
+}
+
+// @desc 货币充值配置热更通知。客户端收到后应重新请求档位列表与充值商品列表
+// @cmd SC_MONEY_CHARGE_CONF_RELOAD_NTF
+message SC_Money_Charge_Conf_Reload_Ntf
+{
+}

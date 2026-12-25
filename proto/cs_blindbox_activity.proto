@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+import "comm_data.proto";
+package msg;
+
+// @desc 盲盒抽取记录（一条 = 一次开启的结果）
+message BlindboxDrawRecord
+{
+    uint32 drop_id   = 1; // 奖池行ID（P_BlindBoxDropTable.ID），客户端据此取奖品道具ID / 数量
+    uint64 draw_time = 2; // 获得时间戳（秒）
+}
+
+// @desc 玩家单个盲盒的进度
+message BlindboxActivityInfo
+{
+    uint32 activity_id  = 1; // 活动ID
+    repeated BlindboxDrawRecord draw_records = 2; // 抽取记录，按抽取先后排列；drop_id 集合即"已获得 / 已移出奖池"的奖品
+}
+
+// @desc 查询盲盒活动数据
+// @cmd CS_BLINDBOX_ACTIVITY_DATA_REQ
+message CS_BlindboxActivity_Data_Req
+{
+    uint32 activity_id = 1; // 活动ID
+}
+
+// @desc 查询盲盒活动数据返回
+// @cmd SC_BLINDBOX_ACTIVITY_DATA_RSP
+message SC_BlindboxActivity_Data_Rsp
+{
+    int32 result = 1;              // 返回结果
+    BlindboxActivityInfo info = 2; // 盲盒进度（result != 0 时为空）
+}
+
+// @desc 开启盲盒（OB 版本只支持单次开启）
+// @cmd CS_BLINDBOX_DRAW_REQ
+message CS_Blindbox_Draw_Req
+{
+    uint32 activity_id = 1; // 活动ID
+}
+
+// @desc 开启盲盒结果
+// @cmd SC_BLINDBOX_DRAW_RSP
+message SC_Blindbox_Draw_Rsp
+{
+    int32 result = 1;                   // 返回结果
+    BlindboxDrawRecord draw_record = 2; // 本次获得的奖品（含时间戳）
+    repeated ItemIdCount cost = 3;      // 本次实际消耗（盲盒币；首次免费时为空）
+    BlindboxActivityInfo info = 4;      // 变更后的盲盒进度（含全量抽取记录）
+}

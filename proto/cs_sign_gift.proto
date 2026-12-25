@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+import "comm_data.proto"; // ItemIdCount
+package msg;
+
+// @desc 累签礼包单日奖励（服务器只下发 Public 字段）
+message SignGiftRewardElem
+{
+    uint32 day = 1;                  // 第 N 天
+    repeated ItemIdCount items = 2;  // 该天奖励
+    bool claimed = 3;                // 是否已领取（该天奖励是否已发放；无奖励天不配行，故无该元素）
+}
+
+// @desc 累签礼包信息（服务器只下发 Public 字段；EndMailID / EndMailExpireDays / TimeType 等 Server 字段不下发）
+message SignGiftInfo
+{
+    uint32 gift_id = 1;           // 礼包ID
+    uint64 on_shelf_time = 2;     // 上架时间（秒，服务器已按 TimeType 折算成绝对时间戳）
+    uint64 purchase_end_time = 3; // 购买截至时间（秒，绝对时间戳）
+    uint64 take_down_time = 4;    // 下架时间（秒，绝对时间戳）
+    bool   purchased = 5;         // 是否已购买
+    uint64 purchase_time = 6;     // 购买时间（秒，已购时有效）
+    uint32 total_days = 7;        // 当前累计签到天数（客户端展示"已累计 N 天"，封顶最大奖励天数）
+    repeated SignGiftRewardElem rewards = 8; // 每日奖励（仅含配置了奖励的天，稀疏；无奖励天不出现）
+    bool system_disable = 9;      // 该礼包被运营关闭, 该字段描述礼包本身，已购礼包同样为 true；服务端只拦「购买」，已购礼包的领取不受影响。
+}
+
+// @desc 请求累签礼包列表
+// @cmd CS_SIGN_GIFT_LIST_REQ
+message CS_Sign_Gift_List_Req
+{
+}
+
+// @desc 返回累签礼包列表
+// @cmd SC_SIGN_GIFT_LIST_RSP
+message SC_Sign_Gift_List_Rsp
+{
+    int32 result = 1;
+    repeated SignGiftInfo gifts = 2;
+}
+
+// @desc 一键领取累签礼包奖励（领取到当前累计天数为止，无 day 参数）
+// @cmd CS_SIGN_GIFT_CLAIM_REQ
+message CS_Sign_Gift_Claim_Req
+{
+    uint32 gift_id = 1;
+}
+
+// @desc 返回累签礼包领取结果
+// @cmd SC_SIGN_GIFT_CLAIM_RSP
+message SC_Sign_Gift_Claim_Rsp
+{
+    int32 result = 1;
+    SignGiftInfo gift = 2;                    // 领取后的礼包状态
+    repeated ItemIdCount got_items = 3;       // 本次实际发放的道具
+}
+
+// @desc 累签礼包购买成功通知（发货回调后推）
+// @cmd SC_SIGN_GIFT_DELIVER_NTF
+message SC_Sign_Gift_Deliver_Ntf
+{
+    SignGiftInfo gift = 1;
+    repeated ItemIdCount got_items = 2; // 首次购买自动领取第 1 天的奖励（无则空）
+}
+
+// @desc 累签礼包跨天刷新通知
+// @cmd SC_SIGN_GIFT_REFRESH_NTF
+message SC_Sign_Gift_Refresh_Ntf
+{
+    SignGiftInfo gift = 1;
+}

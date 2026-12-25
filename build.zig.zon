@@ -1,0 +1,14 @@
+.{
+    .name = .roze,
+    .version = "0.1.0",
+    .minimum_zig_version = "0.18.0-dev.2015+515fccac4",
+    .paths = .{
+        "src",
+        "proto",
+        "assets",
+        "build",
+        "build.zig",
+        "build.zig.zon",
+    },
+    .fingerprint = 0x4bf13fbdab7b1337,
+}

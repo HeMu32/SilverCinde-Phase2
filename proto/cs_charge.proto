@@ -1,0 +1,101 @@
+syntax = "proto3";
+package msg;
+
+import "comm_macro.proto";
+
+// 付费商品信息
+message ChargeGoodsCfg
+{
+    uint32 goods_id = 1; // 付费商品ID（第一版充值系统和中台已定命名）
+    uint32 charge_type = 2; // 付费的系统类型
+    uint32 sub_id = 3; // 系统类型下的子ID
+	bytes currency = 4;  // 币种类型 (服务器按当前 channel/region 尽力填充的兜底展示值，不代表权威价格；缺配置时为空。客户端正常路径仍应向中台 SDK 现查，仅在 SDK 取价失败时降级显示这里的值)
+    bytes price = 5; // 商品价格 (同 currency，服务器兜底展示值，不参与下单校验，缺配置时为空)
+}
+
+//---------------------------------------------------
+
+// @desc 玩家请求商品列表
+// @cmd CS_CHARGE_GOODS_LIST
+message CS_Charge_Goods_List
+{
+    bytes channel = 1;  // 渠道
+    bytes region = 2;   // 区域
+}
+
+// @desc 返回玩家商品列表
+// @cmd SC_CHARGE_GOODS_LIST
+message SC_Charge_Goods_List
+{
+    int32 result = 1;  // 结果
+    repeated ChargeGoodsCfg goods_list = 2;  // 付费商品列表
+}
+
+//---------------------------------------------------
+
+// @desc 请求发起商品购买验证
+// @cmd CS_CHARGE_GOODS_ORDER
+message CS_Charge_Goods_Order
+{
+    uint32 goods_id = 1; // 商品ID
+    bytes currency = 2; // 币种类型
+    bytes price = 3;    // 价格 (客户端从中台获取的价格)
+    bytes channel = 4; // 渠道
+    bytes region = 5; // 区域
+    uint32 request_id = 6; // 客户端请求唯一ID
+}
+
+// @desc 商品购买发起验证返回
+// @cmd SC_CHARGE_GOODS_ORDER
+message SC_Charge_Goods_Order
+{
+    int32 result = 1;  // 结果
+    uint32 goods_id = 2;  // 商品ID
+    bytes currency = 3;  // 货币类型
+    bytes price = 4;  // 实付价(折扣期内取 discount_price；软货币为道具消耗量)
+    bytes developer_payload = 5;  // 法币=游戏订单号；软货币=服务端订单号
+    bytes notify_id = 6;  // 服务器通知ID(测试用)
+    bytes order_sign = 7;  // 订单签名
+    bytes game_header_payload = 8;  // 加币请求头(非必要)
+    uint32 request_id = 9; // 客户端请求唯一ID
+}
+
+// @desc 返回账号购买商品的信息
+// @cmd SC_CHARGE_FINISH
+message SC_Charge_Finish
+{
+    int32 result = 1;  // 结果
+    bytes developer_payload = 2;  // 游戏自定义内容
+    bytes order_id = 3;  // sdk订单号
+    uint32 goods_id = 4;  // 商品ID
+}
+
+//---------------------------------------------------
+
+// @desc 账号欠款/受限状态变化通知，取值域为 msg::EnmChargeDebtState（comm_macro.proto）
+// @cmd SC_CHARGE_DEBT_STATE_NTF
+message SC_Charge_Debt_State_Ntf
+{
+    EnmChargeDebtState state = 1;  // 变化后的账号状态
+    int64 debt_vc_amount = 2;  // 当前欠款VC，非正数表示无欠款
+    uint64 restricted_until = 3;  // 欠款受限截止时间，Unix秒；非受限状态下无意义
+    bool is_login = 4;            // 是否是登录时通知
+}
+
+//---------------------------------------------------
+
+// @desc 玩家主动查询当前欠款/受限状态；覆盖登录时状态未变化、Ntf 不会推送的情况
+// @cmd CS_CHARGE_DEBT_STATE_REQ
+message CS_Charge_Debt_State_Req
+{
+}
+
+// @desc 返回当前欠款/受限状态，取值域同 SC_Charge_Debt_State_Ntf
+// @cmd SC_CHARGE_DEBT_STATE_RSP
+message SC_Charge_Debt_State_Rsp
+{
+    int32 result = 1;  // 结果
+    EnmChargeDebtState state = 2;  // 当前账号状态
+    int64 debt_vc_amount = 3;  // 当前欠款VC，非正数表示无欠款
+    uint64 restricted_until = 4;  // 欠款受限截止时间，Unix秒；非受限状态下无意义
+}

@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package msg;
+
+// @desc 玩家请求兑换兑换码（客户端只发 code，身份三要素由服务端会话补齐，防伪造）
+// @cmd CS_REDEEM_REQ
+message CS_Redeem_Req
+{
+    bytes code = 1;  // 兑换码码串（必填，非空）
+};
+
+// @desc 返回兑换结果（result 为 EnmTextCode 兑换返回码，0=ENM_TEXT_OK 成功，非 0 见 redeem_spec §3.4 码表）
+// @cmd SC_REDEEM_RSP
+message SC_Redeem_Rsp
+{
+    int32 result = 1;  // 兑换返回码，值为 comm_macro.proto 的 EnmTextCode（0=ENM_TEXT_OK 成功；客户端据码本地映射文案，服务端不下发明文）
+};

@@ -1,0 +1,209 @@
+syntax = "proto3";
+package msg;
+
+import "comm_macro.proto";
+import "comm_data.proto";
+import "cs_patrol_monster.proto";
+import "cs_blackboard.proto";
+
+// @desc 入战请求
+// @cmd CS_ENTER_BATTLE
+message CS_Enter_Battle
+{
+    EBattleType battle_type = 1; // 战斗类型
+    uint32 battle_field_id = 2; // 战场ID
+    uint32 battle_inst_id = 3; // 战斗类型下的实例ID
+    EnmMonsterFromType monster_from_type = 4; // 怪物产生途径
+    uint32 blackboard_group = 5; // 入战附带查询的黑板 GroupID，0 表示不查
+    uint64 battle_play_id = 6; // 战斗玩法ID
+}
+
+// @desc 入战响应
+// @cmd SC_ENTER_BATTLE
+message SC_Enter_Battle
+{
+    int32 ret = 1; // 结果
+    uint64 battle_uid = 2; // 战斗唯一ID
+    EBattleType battle_type = 3; // 战斗类型
+    uint32 battle_field_id = 4; // 战场ID
+    uint32 random_seed = 5; // 战斗随机数种子
+    uint32 blackboard_group = 6; // 入战附带查询的黑板 GroupID，0 表示不查
+    repeated BlackboardChar blackboard_chars = 7; // 黑板查询快照，口径同 SC_Blackboard_Query_Rsp.chars
+}
+
+// @desc 开始战斗请求
+// @cmd CS_START_BATTLE
+message CS_Start_Battle
+{
+    uint64 battle_uid = 1; // 战斗唯一ID
+    EBattleType battle_type = 2; // 战斗类型
+    uint32 battle_field_id = 3; // 战场ID
+    int64 battle_key = 4; // 本场战斗使用的配表数据 key（CS_Get_Battle_Data 的 key）；0=未使用
+}
+
+// @desc 开始战斗响应
+// @cmd SC_START_BATTLE
+message SC_Start_Battle
+{
+    int32 ret = 1; // 结果
+    uint64 battle_uid = 2; // 战斗唯一ID
+    EBattleType battle_type = 3; // 战斗类型
+    uint32 battle_field_id = 4; // 战场ID
+}
+
+
+message CharacterAttribInfo
+{
+    uint64 inst_id = 1; // 角色实例id
+    int32 current_hp = 2; // 当前血量
+    int32 permanent_liquid = 3; // 大招能量
+}
+
+message BattleEndInfo
+{
+    Vector3Int vector3 = 1; // 位置中心
+    uint64 block_id = 2; // 区块id
+    repeated int64 monsters = 3; // 击杀的怪物
+    uint32 play_time = 4; // 战斗时长（秒），客户端实测后上报
+}
+
+// 战斗配表数据回显单条：id = AttributeID，hash = 服务端下发的原样密文。
+// 出战（CS_Leave_Battle.anti_cheat_data）使用；PBBattleEndEvent 的同类字段已 reserved。
+message PBBattleAntiCheatData
+{
+    int32 id = 1;
+    bytes hash = 2;
+}
+
+// @desc 出战请求
+// @cmd CS_LEAVE_BATTLE
+message CS_Leave_Battle
+{
+    uint64 battle_uid = 1; // 战斗唯一ID
+    EBattleType battle_type = 2; // 战斗类型
+    uint32 battle_field_id = 3; // 战场ID
+    EBattleResultType battle_result = 4; // 战斗结果
+    repeated CharacterAttribInfo character_data = 5; // 上报角色属性数据
+    ElementParamMap temporary_liquid = 6; // 已弃用：旧的编队共享反应釜能量，不再读写
+    BattleEndInfo battle_end_info = 7; // 战斗结束信息
+    uint32 battle_inst_id = 8; // 战斗类型下的实例ID
+    EnmMonsterFromType monster_from_type = 9; // 怪物产生途径
+    uint32 hurt_count = 10; // 战斗中受伤次数
+    uint32 blackboard_group = 11; // 黑板值 GroupID，0 表示不更新
+    repeated BlackboardChar blackboard_chars = 12; // 黑板值更新数据
+    uint64 expose_line_id = 13; // 行人线揭发 id；0=非揭发战斗
+    repeated CharacterTemporaryLiquid character_temporary_liquid = 14; // 各角色战斗结束后的换人技能量
+    uint64 battle_play_id = 15; // 战斗玩法ID
+    int64 battle_key = 16; // 本场战斗使用的配表数据 key；0=未使用
+    repeated PBBattleAntiCheatData anti_cheat_data = 17; // 本 key 累计收到的配表数据回显（id + 原样密文），供出战反作弊校验
+}
+
+message BattleExtraInfo
+{
+    uint64 reborn_map_id = 1;       // 复活的mapid
+    uint64 reborn_savepoint = 2;    // 复活所在存档点
+}
+
+// @desc 出战响应
+// @cmd SC_LEAVE_BATTLE
+message SC_Leave_Battle
+{
+    int32 ret = 1; // 结果
+    uint64 battle_uid = 2; // 战斗唯一ID
+    EBattleType battle_type = 3; // 战斗类型
+    uint32 battle_field_id = 4; // 战场ID
+    EBattleResultType battle_result = 5; // 校验后的战斗结果
+    BattleExtraInfo extra_info = 6; // 战斗额外信息
+}
+
+// @desc 战斗暂停
+// @cmd CS_PAUSE_BATTLE
+message CS_Pause_Battle
+{
+    uint64 battle_uid = 1; // 战斗唯一ID
+    EBattleType battle_type = 2; // 战斗类型
+    uint32 battle_field_id = 3; // 战场ID
+    bool pause = 4; // 是否暂停
+    uint32 time_stamp = 5; // 时间戳
+}
+
+// @desc 战斗暂停响应
+// @cmd SC_PAUSE_BATTLE
+message SC_Pause_Battle
+{
+    int32 result = 1; // 结果
+    uint64 battle_uid = 2; // 战斗唯一ID
+    EBattleType battle_type = 3; // 战斗类型
+    uint32 battle_field_id = 4; // 战场ID
+    bool pause = 5; // 是否暂停
+}
+
+message PBBattlePlayData
+{
+    uint32 type = 1; // 玩法类型，EBattleType
+    int64 id = 2; // 玩法id
+    repeated int32 monsters = 3; // 怪物列表
+    repeated uint32 attr_ids = 4; // P_SyncBattleDataSystem.AttributeID 数组（主键为 AttributeID，非 ID）
+}
+
+// @desc 获取战斗数据请求
+// @cmd CS_GET_BATTLE_DATA_REQ
+message CS_Get_Battle_Data_Req
+{
+    int64 battle_key = 1; // 客户端分配的战斗唯一key
+    PBBattlePlayData play_data = 2; // 玩法信息
+}
+
+message PBBattleData
+{
+    int32 result = 1; // 结果
+    uint32 attr_id = 2; // 回显请求的 P_SyncBattleDataSystem.AttributeID
+    bytes data = 3; // P_SyncBattleDataSystem 单行加密二进制（result=0 时有效）
+}
+
+// @desc 获取战斗数据响应
+// @cmd SC_GET_BATTLE_DATA_RSP
+message SC_Get_Battle_Data_Rsp
+{
+    int32 result = 1; // 结果
+    int64 battle_key = 2; // 客户端分配的战斗唯一key
+    PBBattlePlayData play_data = 3; // 返回的玩法信息，不包含属性列表
+    repeated PBBattleData data = 4; // 数据
+}
+
+// @desc 清理服务端已登记的战斗配表数据（battle_key → 已下发 AttributeID 集合）
+// @cmd CS_CLEAR_BATTLE_DATA_REQ
+message CS_Clear_Battle_Data_Req
+{
+    bool clear_all = 1; // true=清空该玩家全部登记（battle_keys 忽略）
+    repeated int64 battle_keys = 2; // clear_all=false 时按列表清理；未命中的 key 幂等忽略
+}
+
+// @desc 清理服务端已登记的战斗配表数据响应
+// @cmd SC_CLEAR_BATTLE_DATA_RSP
+message SC_Clear_Battle_Data_Rsp
+{
+    int32 result = 1; // 结果
+    uint32 remaining_count = 2; // 清理后剩余的登记组数，便于客户端对账
+}
+
+// 单条已登记的战斗配表数据：battle_key + 该 key 已下发（命中）的 AttributeID 集合
+message PBBattleIssuedEntry
+{
+    int64 battle_key = 1; // 客户端分配的战斗唯一key
+    repeated uint64 attribute_ids = 2; // 该 key 已下发（命中）的 AttributeID 集合
+}
+
+// @desc 拉取当前所有已登记的战斗配表数据（供断线重连后客户端对账）
+// @cmd CS_ALL_BATTLE_DATA_REQ
+message CS_All_Battle_Data_Req
+{
+}
+
+// @desc 拉取当前所有已登记的战斗配表数据响应
+// @cmd SC_ALL_BATTLE_DATA_RSP
+message SC_All_Battle_Data_Rsp
+{
+    int32 result = 1; // 结果
+    repeated PBBattleIssuedEntry entries = 2; // 服务端当前仍登记的全部条目
+}

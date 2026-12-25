@@ -1,0 +1,84 @@
+syntax = "proto3";
+import "comm_data.proto";
+package msg;
+
+message GachaPoolInfo {
+    uint32 ret                     = 1;  // 卡池的结果 0是正常
+    uint32 pool_id                 = 2;  // 卡池ID
+    uint32 activity_id             = 3;  // 对应活动id
+    repeated uint32 currency_id    = 4;  // 货币id
+    uint32 single_cost             = 5;  // 单抽消耗
+    uint32 mult_cost               = 6;  // 十抽消耗
+    uint64 start_time              = 7;  // 开启时间
+    uint64 end_time                = 8;  // 结束时间
+    uint32 daily_draw_limit        = 9;  // 单日抽取上限
+    uint32 ssr_trigger_left_draw   = 10; // 五星小保底还需抽数
+    uint32 ssrup_trigger_left_draw = 11; // 五星大保底还需抽数
+    uint32 max_draw_count          = 12; // 最大抽数,0表示不限制,达到最大抽数关闭卡池,不允许抽取(暂无配置来源,当前恒为0,待配置表新增最大抽数列后接入)
+    uint32 take_rebate_max_draws   = 13; // 已领取返利的最大抽数，默认是0，20表示包含20前的奖励全部领取
+    uint32 take_self_select_draws  = 14; // 领取自选所需抽数
+    bool is_take_self_select_reward = 15; // 是否已领取自选奖励
+    repeated uint32 self_select_item_list = 16; // 自选奖励列表
+    uint32 accumulate_draw_count   = 17; // 玩家当前累计抽数(对应DB total_count,供客户端计算返利/自选进度)
+}
+
+// @desc 请求抽卡
+// @cmd CS_Do_Gacha_Req
+message CS_Do_Gacha {
+    uint32 pool_id = 1; // 卡池ID
+    bool   is_mult = 2; // 是否是十连抽
+    uint64 action_id = 3; // 行为ID,埋点使用
+}
+
+// @desc 抽卡结果
+// @cmd SC_Gacha_Result
+message SC_Do_Gacha_Result {
+    int32                  result    = 1; // 结果
+    repeated ItemIdCount   cost      = 2; // 抽卡实际消耗(多货币,按扣除优先级顺序)
+    repeated GachaPoolInfo pool_info = 3; // 卡池信息
+}
+
+// @desc 获取玩家卡池信息
+// @cmd CS_Get_Pool_Info_Req
+message CS_Get_Pool_Info {
+    repeated uint32 pool_id = 1; // 卡池ID
+}
+
+// @desc 获取玩家卡池信息
+// @cmd SC_Get_Pool_Info_Ack
+message SC_Get_Pool_Info {
+    int32                  result         = 1; // 结果
+    repeated GachaPoolInfo pool_info      = 2; // 卡池信息
+    bool                   is_first_gacha = 3; // 是否第一次单抽
+    bool                   is_first_mult  = 4; // 是否第一次十连抽
+}
+
+// @desc 批量领取抽卡累计返利奖励
+// @cmd CS_GACHA_REBATE_CLAIM_REQ
+message CS_Gacha_Rebate_Claim_Req
+{
+    uint32 pool_id       = 1; // 卡池ID
+    uint32 count_trigger = 2; // 要领取的返利奖励累计抽数最大档位，请求50表示领取50前的所有未领取奖励
+}
+
+// @desc 批量领取抽卡累计返利奖励响应
+// @cmd SC_GACHA_REBATE_CLAIM_RSP
+message SC_Gacha_Rebate_Claim_Rsp
+{
+    int32 result = 1; // 0表示全部领取成功
+}
+
+// @desc 批量领取抽卡累计自选奖励
+// @cmd CS_GACHA_SELF_SELECT_CLAIM_REQ
+message CS_Gacha_Self_Select_Claim_Req
+{
+    uint32 pool_id          = 1; // 卡池ID
+    uint32 selected_item_id = 2; // 从卡池自选列表中选择的道具ID 
+}
+
+// @desc 批量领取抽卡累计自选奖励响应
+// @cmd SC_GACHA_SELF_SELECT_CLAIM_RSP
+message SC_Gacha_Self_Select_Claim_Rsp
+{
+    int32 result = 1; // 0表示领取成功
+}

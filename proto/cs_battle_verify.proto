@@ -1,0 +1,298 @@
+syntax = "proto3";
+package msg;
+
+// ============================================================
+// 战斗校验 - 事件子消息
+// ============================================================
+
+message PBSkillCastEvent
+{
+    uint64 inst_id = 1;         // 角色实例唯一id
+    int32  skill_id = 2;        // 技能配置id
+    int32  skill_level = 3;     // 技能等级
+    int32 character_id = 4; // inst_id 对应的角色配置 ID（玩家=角色配置，怪物=原型配置）；0=未知/未采集
+    uint32 skill_type = 5; // 技能类型原始值，范围 0～11；0 表示无类型；旧客户端缺少该字段时按 proto3 默认值 0 解码
+}
+
+message PBAddBuffEvent
+{
+    uint64 inst_id = 1;                     // 角色实例唯一id
+    uint32 buff_id = 2;                     // buff配置id
+    uint32 buff_level = 3;                  // buff等级
+    repeated uint32 expected_attr_types = 4; // 声称会改的属性业务 ID（S_BattleAttributeTable.Attr_Enum，不是 C++ ESPAttributeType 序号）；无业务 ID 的属性不上报
+    int32 character_id = 5; // inst_id 对应的角色配置 ID（玩家=角色配置，怪物=原型配置）；0=未知/未采集
+    int32 source_kind = 6; // S_BuffSources.source_kind: 0=Unknown, 1=Skill (including PerfectDodge), 2=Affix, 3=Summon, 4=AI,
+                           // 5=CustomProcess, 6=SpecialState, 7=Clash, 8=MonsterBirth, 9=Transformation, 10=TeamResource,
+                           // 11=Tutorial, 12=GemEffect, 13=BreakParry. Business source values are contiguous from 0 through 13.
+    int64 source_id = 7; // 数值业务配置 ID；0 时使用 source_name，正数时名称不参与匹配
+    string source_name = 8; // 非数值来源的稳定配置名或路径，与 S_BuffSources.source_name 一致；数值来源为空
+    uint32 add_stacks = 9; // 本次实际接受的添加/替换层数；受上限截断后计数，满层替换一次计1；不是总层数或净增量。0=旧端未采集/未知。
+}
+
+// Buff 实际移除层数后的事实；remaining_stacks=0 表示完全移除。
+message PBRemoveBuffEvent
+{
+    uint64 inst_id = 1;
+    uint32 buff_id = 2;
+    int32 character_id = 3;
+    uint32 removed_stacks = 4;
+    uint32 remaining_stacks = 5;
+}
+
+message PBAddAffixEvent
+{
+    uint64 inst_id = 1;         // 角色实例唯一id
+    int32  affix_id = 2;        // 词缀id
+    repeated int32  affix_atom_ids = 3;   // 词缀原子id列表（AffixSource权威主键）
+    int32 character_id = 4; // inst_id 对应的角色配置 ID（玩家=角色配置，怪物=原型配置）；0=未知/未采集
+}
+
+message PBActivateAffixEvent
+{
+    uint64 inst_id = 1;         // 角色实例唯一id
+    int32  affix_id = 2;        // 词缀id
+    int32  affix_atom_id = 3;   // 词缀原子id
+    int32 character_id = 4; // inst_id 对应的角色配置 ID（玩家=角色配置，怪物=原型配置）；0=未知/未采集
+}
+
+// 词缀原子从激活态退出时上报；不等同于移除词缀配置。
+message PBDeactiveAffixEvent
+{
+    uint64 inst_id = 1;
+    int32 affix_id = 2;
+    int32 affix_atom_id = 3;
+    int32 character_id = 4;
+}
+
+message PBPawnDeathEvent
+{
+    uint64 inst_id = 1;                 // 死亡实例id
+    uint64 killer_inst_id = 2;          // 击杀者实例id（advisory归因）
+    int32  cause_attack_info_id = 3;    // 致死攻击信息id
+    int32 character_id = 4; // inst_id 对应的角色配置 ID（玩家=角色配置，怪物=原型配置）；0=未知/未采集
+    int32 killer_character_id = 5; // killer_inst_id 对应的玩家角色/怪物原型配置 ID；0=未知，不取死亡主体配置
+}
+
+message PBAttackHitEvent
+{
+    uint64 inst_id = 1;                 // 攻击者实例id
+    int64  attack_uid = 2;              // 攻击唯一id（AttackCurrentUID）
+    int32  attack_info_id = 3;          // 历史字段名；实际值为 AttackInfoBGID.GetNetIndex()，不使用 RecordAttackInfoKey
+    repeated uint64 target_inst_ids = 4; // 命中目标实例id列表
+    int32 character_id = 5; // inst_id 对应的角色配置 ID（玩家=角色配置，怪物=原型配置）；0=未知/未采集
+    repeated int32 target_character_ids = 6; // 与 target_inst_ids 等长同序；每个 0 保留占位，禁止独立去重
+    uint32 attack_source_type = 7;            // 0=Unknown, 1=SkillAttackTask, 2=Buff, 3=Affix, 4=SkillSummonTask, 5=Summon, 6=CustomComp, 7=ImpactComp, 8=SpecialState, 9=Clash, 10=KillBox, 11=Debug
+    int32  attack_source_id = 8;              // 按类型解释的数值来源 ID；0=未知
+    string attack_source_name = 9;            // 字符串来源名（如召唤物配置名）
+    uint32 buff_level = 10;                   // Buff 直接伤害的实际 Buff 等级；0=非 Buff 或未知
+    int32 attack_source_sub_id = 11;          // Affix 伤害的 atom_id；0=非词缀或未知
+    uint64 damage_value = 12;                 // 此次攻击造成的伤害（万分比）
+}
+
+// 成功生成后、召唤物初始攻击前上报；用于校验 Owner + Skill + Summoned 配置关系。
+message PBSummonSpawnEvent
+{
+    uint64 inst_id = 1;                       // 逻辑归属者实例 ID，非召唤物 Actor ID
+    int32 character_id = 2;                   // 归属者配置 ID（玩家/怪物）
+    string summoned_id = 3;                   // 召唤物配置行名
+    int32 skill_id = 4;                       // 来源技能配置 ID；无技能来源为 0
+}
+
+// 完美闪避成功事件：inst_id 为闪避者实例，target_inst_id 为逻辑攻击者实例。
+message PBPerfectDodgeEvent
+{
+    uint64 inst_id = 1;             // 完美闪避的玩家实例 ID
+    int32 character_id = 2;         // inst_id 对应的玩家角色配置 ID
+    uint64 target_inst_id = 3;      // 逻辑攻击者实例 ID；0=未采集
+    int32 target_character_id = 4; // 逻辑攻击者配置 ID（玩家=角色配置，怪物=原型配置）；0=未知或其他类型
+    int32 skill_id = 5;             // 被闪避攻击的来源技能配置 ID；攻击无技能来源时为 0
+    int64 attack_uid = 6;           // 被闪避攻击的唯一 ID（AttackCurrentUID）；-1=未采集到攻击
+}
+
+// 眩晕成功进入事件：inst_id 为逻辑触发者实例，target_inst_id 为被眩晕的怪物实例。
+message PBStunTriggeredEvent
+{
+    uint64 inst_id = 1;             // 逻辑触发者（玩家）实例 ID
+    int32 character_id = 2;         // inst_id 对应的玩家角色配置 ID
+    uint64 target_inst_id = 3;      // 被眩晕的怪物实例 ID
+    int32 target_character_id = 4; // 被眩晕怪物的原型配置 ID；0=未知
+    int32 skill_id = 5;             // 造成眩晕的攻击的来源技能配置 ID；无攻击或攻击无技能来源时为 0
+    int64 attack_uid = 6;           // 造成眩晕的攻击唯一 ID（AttackCurrentUID）；-1=无触发攻击或未采集
+}
+
+// 元素最终态成功进入事件：inst_id 为逻辑触发者实例，target_inst_id 为受影响的怪物实例。
+message PBElementReactionEvent
+{
+    uint64 inst_id = 1;             // 逻辑触发者（玩家）实例 ID
+    int32 character_id = 2;         // inst_id 对应的玩家角色配置 ID
+    uint64 target_inst_id = 3;      // 进入元素最终态的怪物实例 ID
+    int32 target_character_id = 4; // 该怪物的原型配置 ID；0=未知
+    int32 skill_id = 5;             // 触发攻击的来源技能配置 ID；无攻击或攻击无技能来源时为 0
+    int64 attack_uid = 6;           // 触发攻击的唯一 ID（AttackCurrentUID）；-1=无触发攻击或未采集
+    uint32 element_type = 7;        // 元素类型（ESPElementStateType 原值）：0=Fire 1=Ice 2=Thunder 3=Gravity 4=Radiation 5=Silver 6=BlackIron；
+                                    // 0 是火元素，不表示无类型；按 proto3 规则火元素不出现在线路上，解码得到默认值 0
+}
+
+// 每场战斗首次达成五次成功化解。玩家实际掉血后，连续计数会在下一次达成前重置。
+message PBParryStreakReachedEvent
+{
+    uint64 inst_id = 1; // 完成第五次成功化解的玩家实例。
+    int32 character_id = 2; // inst_id 对应的玩家角色配置 ID
+    uint32 count = 3; // 当前固定为 5；表示一次达成条件的事件，不表示五次进度递增事件。
+}
+
+// 单次化解成功事实；每条代表一次真实的化解成功、只累计一次，不表示化解技能起手或成功后派生技能的释放。
+// 同一攻击的多段化解各上报一条，客户端不按攻击 occurrence 去重；服务器按 battle_uid + segment_id 幂等消费报告。
+message PBParrySuccessEvent
+{
+    uint64 inst_id = 1; // 成功化解攻击的玩家实例 ID。
+    int32 character_id = 2; // inst_id 对应的玩家角色配置 ID。
+}
+
+message PBBattleVerifyAntiCheatData {
+    int32 id = 1;
+    bytes hash = 2;
+}
+
+message PBBattleEndEvent
+{
+    repeated PBBattleVerifyAntiCheatData anti_cheat_data = 1; // 仅战斗结束最终段携带
+    int64 battle_key = 3;
+}
+
+// 一个事件对单个角色造成的属性增量（一个 event 可能同时影响多个角色）
+// 复用 PBBattleVerifyAttrib（{attrib_type, value}）承载差值：value 语义为 after-before（可为负）
+message PBBattleVerifyCharacterAttribDelta
+{
+    uint64 inst_id = 1;                          // 受影响角色实例id
+    repeated PBBattleVerifyAttrib attrib_deltas = 2; // 该角色的属性差值列表（value = after-before）
+    int32 character_id = 3; // inst_id 对应的角色配置 ID（玩家=角色配置，怪物=原型配置）；0=未知/未采集
+}
+
+// 属性修改的配置许可校验输入，与 character_attrib_deltas 的净差值并行。
+// 共9个通用字段；Affix另带source_atom_id。按来源和目标域匹配候选配置。
+// 完整数值及调用位置保留在本地战斗记录，不随此消息上传。
+message PBBattleVerifyAttributeMutation
+{
+    int32 attribute_type = 1; // S_BattleAttributeTable导出的Attr_Enum；0=映射未知，不能用运行时ordinal代替。
+    // operation: 0=Add 1=Multi 2=BaseValue 3=Set 4=Override 5=Reset 6=Revert.
+    // region: 0=Persistent 1=Temporary 2=Snapshot 3=Max 4=Lock; unknown=255.
+    uint32 operation = 2;
+    uint32 region = 3;
+    uint32 source_type = 4; // ESPAttributeChangeSourceKind: 1=SkillTask 2=Buff 3=Affix.
+    int64 source_id = 5; // Configuration ID; retain signed 64-bit precision.
+    int32 source_level = 6;
+    int32 source_atom_id = 7; // Affix only.
+    bool accepted = 8; // Accepted client operation, not a server validity verdict.
+    uint32 target_scope = 9; // 0=ActorAttribute 1=AttackSet 2=DefenseSet 3=OutsideAttribute; unknown=255.
+    int32 config_index = 10; // Mutation entry within the source; -1 means uncaptured.
+}
+
+// ============================================================
+// 战斗校验 - 事件容器
+// ============================================================
+
+message PBBattleEvent
+{
+    uint32 frame_id = 1;        // 帧序号
+    int64  ts_ms = 2;           // 绝对毫秒时间戳
+    int32  seq_in_frame = 3;    // 帧内序号
+    repeated PBBattleVerifyCharacterAttribDelta character_attrib_deltas = 4; // 事件前后各受影响角色的属性增量
+    repeated PBBattleVerifyAttributeMutation attribute_mutations = 5; // 操作级属性修改事实；允许独立事件（event_data 未设置），不推断属于相邻 oneof。
+    oneof event_data {
+        PBSkillCastEvent      skill_cast = 10;
+        PBAddBuffEvent        add_buff = 11;
+        PBAddAffixEvent       add_affix = 12;
+        PBActivateAffixEvent  activate_affix = 13;
+        PBPawnDeathEvent      pawn_death = 14;
+        PBAttackHitEvent      attack_hit = 15;
+        PBBattleEndEvent      battle_end = 16;
+        PBSummonSpawnEvent    summon_spawn = 17;
+        PBPerfectDodgeEvent perfect_dodge = 18;              // 成就：完美闪避成功
+        PBStunTriggeredEvent stun_triggered = 19;            // 成就：怪物成功进入眩晕
+        PBElementReactionEvent element_reaction = 20;        // 成就：怪物成功进入元素最终态（谐振）
+        PBParryStreakReachedEvent parry_streak_reached = 21; // 成就：本场首次达成五次连续成功化解
+        PBRemoveBuffEvent remove_buff = 22;
+        PBDeactiveAffixEvent deactive_affix = 23;
+        PBParrySuccessEvent parry_success = 24;              // 成就：每次成功化解；连续五次达成后仍逐次上报
+    }
+}
+
+// ============================================================
+// 战斗校验 - 状态快照
+// ============================================================
+
+message PBBattleVerifyAttrib
+{
+    int32 attrib_type = 1;
+    int64 value = 2;
+}
+
+message PBBattleVerifyCharacterState
+{
+    uint64 inst_id = 1;
+    repeated PBBattleVerifyAttrib attrib_data = 2;
+    int32 character_id = 3; // inst_id 对应的角色配置 ID（玩家=角色配置，怪物=原型配置）；0=未知/未采集
+}
+
+message PBBattleState
+{
+    uint32 frame_id = 1;        // 帧序号
+    int64  ts_ms = 2;           // 绝对毫秒时间戳
+    int32  seq_in_frame = 3;    // 帧内序号
+    repeated PBBattleVerifyCharacterState characters = 4; // 玩家队伍角色属性状态
+    repeated PBBattleVerifyCharacterState monsters = 5;   // 怪物属性状态（仅落库存档，不进在线校验）
+}
+
+// ============================================================
+// 战斗校验 - 统一上报/回包协议
+// ============================================================
+
+// @desc 战斗日志上报
+// @cmd CS_BATTLE_LOG_REPORT
+message CS_Battle_Log_Report
+{
+    uint64 battle_uid = 1;          // 战斗唯一ID
+    uint32 segment_id = 2;         // 递增段号（1-based，0无效）
+    uint32 start_frame = 3;        // 本段最小帧
+    uint32 end_frame = 4;          // 本段最大帧
+    repeated PBBattleEvent events = 5;  // 战斗事件
+    PBBattleState state = 6;       // 状态快照
+}
+
+// @desc 战斗日志上报回包
+// @cmd SC_BATTLE_LOG_REPORT
+message SC_Battle_Log_Report
+{
+    int32  ret = 1;                 // 结果
+    uint64 battle_uid = 2;          // 战斗唯一ID
+    uint32 segment_id = 3;         // 确认收到的段号
+}
+
+// ============================================================
+// 战斗校验 - 上报总开关（下发/查询）
+//   服务端可通过 GM 关闭整条战斗日志上报管线。关闭后：
+//     · 客户端仍发 CS_Battle_Log_Report 时，回包 ret=ENM_TEXT_BATTLE_VERIFY_REPORT_DISABLED（不再重发）
+//     · 服务端通过 SC_Battle_Verify_Switch_Ntf 主动下发开关状态，客户端据此停止上报
+//     · 客户端也可用 CS_Battle_Verify_Switch_Query_Req 主动拉取当前状态（如登录/重连后）
+// ============================================================
+
+// @desc 查询战斗校验上报总开关状态
+// @cmd CS_BATTLE_VERIFY_SWITCH_QUERY_REQ
+message CS_Battle_Verify_Switch_Query_Req
+{
+}
+
+// @desc 查询战斗校验上报总开关状态回包
+// @cmd SC_BATTLE_VERIFY_SWITCH_QUERY_RSP
+message SC_Battle_Verify_Switch_Query_Rsp
+{
+    bool report_enabled = 1;        // true=服务端正常接收战斗日志上报；false=已关闭，客户端应停止上报
+}
+
+// @desc 战斗校验上报总开关状态变更通知（服务端主动下发：GM 切换时向在线玩家广播、总开关关闭时入战再补发一次）
+// @cmd SC_BATTLE_VERIFY_SWITCH_NTF
+message SC_Battle_Verify_Switch_Ntf
+{
+    bool report_enabled = 1;        // true=服务端正常接收战斗日志上报；false=已关闭，客户端应停止上报
+}

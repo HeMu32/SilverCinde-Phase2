@@ -1,0 +1,517 @@
+syntax = "proto3";
+
+package msg;
+
+import "cs_profile.proto";
+
+// 好友系统 CS 协议。消息名 / 字段布局沿用客户端定制草案，服务端仅补齐 result 口径与容量约束。
+//
+// 约定：
+//   1. 所有 result 取 msg::EnmTextCode（0 = ENM_TEXT_OK），好友段错误码见 comm_macro.proto [6401, 6430)。
+//   2. 四类列表变更一律走全量快照推送（*_Changed_Ntf），没有增量协议。推送对离线玩家直接丢弃，
+//      客户端登录后主动拉一次对应的 *_Req 即可。
+//   3. 请求全部由 gatesvr 直转 snssvr（不经 scenesvr），路由表见 gate::IsFriendCmd。
+//   4. 列表内嵌的 ProfileData 由 snssvr 向 dbsvr 拉快照后填充；dbsvr 不可达时该条目
+//      只保留 uid 等 snssvr 自有字段，不整体失败。
+//   5. **所有列表类回包在 result != OK 时列表字段一律为空，客户端必须保留本地已有列表、不要按空列表覆盖。**
+//      搜索 / 推荐带单玩家节流（见 ENM_TEXT_FRIEND_REQ_TOO_FREQUENT），被拦下的回包正是这种形态：
+//      没有任何副作用，稍后重试即可。
+
+// 关系位枚举 EnmFriendRelationFlag 定义在 comm_macro.proto（与好友段常量、错误码放在一起）：
+// 它不只是客户端字段，snssvr 内部索引与 SS 侧接口都按同一组取值对齐。
+
+// @desc 好友数据
+message FriendData
+{
+    ProfileData profile_data     = 1; // 好友名片快照（dbsvr 未命中时仅 uid 有效）
+    bytes       remark_name      = 2; // 我给该好友设置的备注名，空表示未设置 @len{ msg::MAX_FRIEND_REMARK_NAME_LEN }
+    bool        is_online        = 3; // 在线态（展示口径，来自 loginsvr presence，不可用于业务决策）
+    uint64      last_online_time = 4; // 最近一次活跃时间戳（秒）
+    uint64      add_friend_time  = 5; // 成为好友的时间戳（秒）
+}
+
+// @desc 好友申请数据
+message FriendApplyData
+{
+    ProfileData profile_data     = 1; // 申请人 / 被申请人的名片快照
+    uint64      apply_time       = 2; // 申请时间戳（秒）
+    uint64      expire_time      = 3; // 过期时间戳（秒）= apply_time + msg::FRIEND_APPLY_EXPIRE_SECONDS
+    bool        is_online        = 4; // 在线态（展示口径）
+    uint64      last_online_time = 5; // 最近一次活跃时间戳（秒）
+}
+
+// @desc 黑名单数据
+message FriendBlacklistData
+{
+    ProfileData profile_data     = 1; // 名片快照
+    uint64      add_time         = 2; // 拉黑时间戳（秒）
+    bool        is_online        = 3; // 在线态（展示口径）
+    uint64      last_online_time = 4; // 最近一次活跃时间戳（秒）
+}
+
+// @desc 我与单个玩家的关系
+message FriendRelationData
+{
+    uint64 uid            = 1; // 透传请求里的 roleId（无任何关系的目标同样返回，不会被静默丢掉）
+    // msg::EnmFriendRelationFlag（comm_macro.proto）的**单一值**，六态互斥、不是按位或：
+    // 0 = 陌生人 / 1 = 好友 / 2 = 收到其申请 / 4 = 已向其申请 / 8 = 已被我拉黑 / 16 = 目标是自己。
+    // 客户端按单值 switch 即可，不需要处理组合态；服务端回包前已收敛（friend_spec.md §3.3）。
+    int32  relation_flags = 2;
+    bytes  remark_name    = 3; // 我给该好友设的备注名；仅 relation_flags == FRIEND 时有值 @len{ msg::MAX_FRIEND_REMARK_NAME_LEN }
+    // 该关系的时间戳（秒），取 relation_flags 那一种关系的起始时间。
+    // 需要逐项时间的场景请拉对应列表协议，本字段只为「关系起始于何时」的展示。
+    uint64 relation_time  = 4;
+}
+
+// @desc 好友搜索或推荐结果数据
+message FriendSearchResultData
+{
+    ProfileData profile_data          = 1; // 名片快照
+    bool        has_sent_friend_apply = 2; // 我是否已向其发出未过期的好友申请
+    bool        in_my_blacklist       = 3; // 其是否在我的黑名单中
+    bool        is_online             = 4; // 在线态（展示口径）
+    uint64      last_online_time      = 5; // 最近一次活跃时间戳（秒）
+}
+
+// @desc 请求-好友列表
+// @cmd CS_FRIEND_LIST_REQ
+message CS_Friend_List_Req
+{
+}
+
+// @desc 响应-好友列表
+// @cmd SC_FRIEND_LIST_RSP
+message SC_Friend_List_Rsp
+{
+    int32               result      = 1; // EnmTextCode
+    repeated FriendData friend_list = 2; // 全量好友列表 @len{ msg::MAX_FRIEND_NUM }
+}
+
+// @desc 请求-收到的好友申请列表
+// @cmd CS_FRIEND_RECEIVED_APPLY_LIST_REQ
+message CS_Friend_Received_ApplyList_Req
+{
+}
+
+// @desc 响应-收到的好友申请列表
+// @cmd SC_FRIEND_RECEIVED_APPLY_LIST_RSP
+message SC_Friend_Received_ApplyList_Rsp
+{
+    int32                    result              = 1; // EnmTextCode
+    repeated FriendApplyData received_apply_list = 2; // 已剔除过期项 @len{ msg::MAX_FRIEND_APPLY_NUM }
+}
+
+// @desc 请求-发出的好友申请列表
+// @cmd CS_FRIEND_SENT_APPLY_LIST_REQ
+message CS_Friend_Sent_ApplyList_Req
+{
+}
+
+// @desc 响应-发出的好友申请列表
+// @cmd SC_FRIEND_SENT_APPLY_LIST_RSP
+message SC_Friend_Sent_ApplyList_Rsp
+{
+    int32                    result          = 1; // EnmTextCode
+    repeated FriendApplyData sent_apply_list = 2; // 已剔除过期项 @len{ msg::MAX_FRIEND_APPLY_NUM }
+}
+
+// @desc 请求-黑名单
+// @cmd CS_FRIEND_BLACKLIST_REQ
+message CS_Friend_Blacklist_Req
+{
+}
+
+// @desc 响应-黑名单
+// @cmd SC_FRIEND_BLACKLIST_RSP
+message SC_Friend_Blacklist_Rsp
+{
+    int32                        result    = 1; // EnmTextCode
+    repeated FriendBlacklistData blacklist = 2; // @len{ msg::MAX_FRIEND_BLACKLIST_NUM }
+}
+
+// @desc 请求-搜索玩家
+// 服务端按关键词三路分发（判定顺序即下面的顺序）：
+//   1. 含 '#'       → 按 "昵称#数字码" 走 namesvr 精确查人（单条结果，不分页）；
+//   2. 整串数字 > 0 → 按 uid（roleId）直查（单条结果，不分页）。查不到人回
+//      ENM_TEXT_SNS_ROLE_NOT_EXIST；uid 是自己回 ENM_TEXT_FRIEND_TARGET_IS_SELF；
+//      已是好友回 ENM_TEXT_FRIEND_ALREADY_FRIEND。**不回退**昵称前缀搜索，
+//      因此纯数字昵称搜不到（要找就用 "昵称#数字码"）。
+//   3. 其余         → 按昵称前缀走 socialdatasvr 模糊搜索，游标翻页，单页 msg::MAX_FRIEND_SEARCH_RESULT_NUM 条。
+// @cmd CS_FRIEND_SEARCH_REQ
+message CS_Friend_Search_Req
+{
+    bytes keyword = 1; // 搜索关键词，非空
+    bytes cursor  = 2; // 翻页游标：首次请求留空；后续原样回传上一页的 next_cursor @len{ msg::MAX_FRIEND_SEARCH_CURSOR_LEN }
+}
+
+// @desc 响应-搜索玩家
+// 结束判定**只看 has_more**：本页 search_result_list 为空但 has_more = true 是合法的
+// （整页命中的都是自己 / 已是好友，被服务端剔光），此时客户端应带 next_cursor 继续拉下一页。
+// 被节流拦下（result = ENM_TEXT_FRIEND_REQ_TOO_FREQUENT）时同样是「空列表 + has_more = true」，
+// 且 next_cursor **原样回传本次请求的 cursor**——快速下滑翻页被冷却误伤时不会丢页，重试即可续上。
+// @cmd SC_FRIEND_SEARCH_RSP
+message SC_Friend_Search_Rsp
+{
+    int32                           result             = 1; // EnmTextCode
+    repeated FriendSearchResultData search_result_list = 2; // 已剔除自己与已是好友者 @len{ msg::MAX_FRIEND_SEARCH_RESULT_NUM }
+    bytes                           next_cursor        = 3; // 下一页游标；has_more = false 时为空 @len{ msg::MAX_FRIEND_SEARCH_CURSOR_LEN }
+    bool                            has_more           = 4; // 是否还有下一页
+}
+
+// @desc 请求-推荐好友
+// @cmd CS_FRIEND_RECOMMEND_LIST_REQ
+message CS_Friend_Recommend_List_Req
+{
+}
+
+// @desc 响应-推荐好友
+// @cmd SC_FRIEND_RECOMMEND_LIST_RSP
+message SC_Friend_Recommend_List_Rsp
+{
+    // EnmTextCode。本人的 FRIEND_SETTING_RECV_SYS_RECOMMEND = 0 时回
+    // ENM_TEXT_FRIEND_RECV_SYS_RECOMMEND_OFF(6449) 且列表为空（服务端拦截，见 friend_spec.md §4.7.5）；
+    // 该拦截排在限频之前，故不会退化成 ENM_TEXT_FRIEND_REQ_TOO_FREQUENT(6420)。
+    int32                           result                = 1;
+    repeated FriendSearchResultData recommend_friend_list = 2; // @len{ msg::MAX_FRIEND_RECOMMEND_NUM }
+    // 我当前是否允许被别人推荐。与 FRIEND_SETTING_ALLOW_RECOMMEND 同源同值，推荐页顺带下发一份，
+    // 免得为了渲染这一个开关再拉一次设置协议。
+    // 注意它只影响「我是否出现在别人的推荐列表里」，不影响本条回包里推给我的人。
+    bool                            allow_recommend       = 3;
+}
+
+// ============================ 好友设置（统一入口） ============================
+// 把好友相关设置收敛成一张「类型 → 值」的表，新增设置项只扩 EnmFriendSettingType，
+// 不再逐项开一对协议（原先的「允许被推荐」开关是逐项开协议的产物，已删除，统一走本段）。
+//
+// 与推荐回包的口径：CS_Friend_Setting_Get_Req{ALLOW_RECOMMEND} 与
+// SC_Friend_Recommend_List_Rsp.allow_recommend 是同一份数据，任一路径写入后两处读取立即一致。
+//
+// 设置项全部已接读写，清单与各项语义见 comm_macro.proto 的 EnmFriendSettingType。
+// 两项受限（PS_COMMUNICATION_RESTRICTED / SDK_SOCIAL_RESTRICTED）推荐走下面的
+// CS_Friend_Report_Social_Restrict_Req 一次上报，本段的 Update 也能写，两者落到同一份数据。
+
+// @desc 好友设置单项
+message FriendSettingData
+{
+    int32 setting_type = 1; // msg::EnmFriendSettingType，恒 > 0
+    // 设置值。开关类取 0 / 1（1 = 开启）。用 int32 而不是 bool：后续若出现多档设置项
+    // （如「谁可以申请加我：所有人 / 仅好友的好友 / 无人」）不必再改消息结构。
+    int32 value        = 2;
+}
+
+// @desc 请求-拉取好友设置全量列表
+// @cmd CS_FRIEND_SETTING_LIST_REQ
+message CS_Friend_Setting_List_Req
+{
+}
+
+// @desc 响应-好友设置全量列表
+// **全量**：服务端下发当前版本支持的全部设置项（含未实现的占位项），客户端按 setting_type 索引，
+// 遇到本地不认识的 setting_type 直接忽略，不要当成错误。
+// result != OK 时 setting_list 为空，客户端保留本地已有值（与本文件顶部第 5 条一致）。
+// @cmd SC_FRIEND_SETTING_LIST_RSP
+message SC_Friend_Setting_List_Rsp
+{
+    int32                      result       = 1; // EnmTextCode
+    repeated FriendSettingData setting_list = 2; // @len{ msg::MAX_FRIEND_SETTING_NUM }
+}
+
+// @desc 请求-拉取单项好友设置
+// 用于只关心某一项的场景（如推荐页只要 ALLOW_RECOMMEND），省掉一次全量下发。
+// @cmd CS_FRIEND_SETTING_GET_REQ
+message CS_Friend_Setting_Get_Req
+{
+    int32 setting_type = 1; // msg::EnmFriendSettingType；非法 / 未知回 ENM_TEXT_FRIEND_SETTING_TYPE_INVALID
+}
+
+// @desc 响应-拉取单项好友设置
+// result != OK 时 setting_data 为空，客户端保留本地已有值。
+// @cmd SC_FRIEND_SETTING_GET_RSP
+message SC_Friend_Setting_Get_Rsp
+{
+    int32             result       = 1; // EnmTextCode
+    FriendSettingData setting_data = 2; // 该项设置的当前值
+}
+
+// @desc 请求-修改单项好友设置
+// 一次只改一项：批量改无法给出「部分成功」的清晰口径，且设置项都是低频操作。
+// @cmd CS_FRIEND_UPDATE_SETTING_REQ
+message CS_Friend_Update_Setting_Req
+{
+    int32 setting_type = 1; // msg::EnmFriendSettingType；非法 / 未知回 ENM_TEXT_FRIEND_SETTING_TYPE_INVALID
+    int32 value        = 2; // 开关类取 0 / 1，其余取值视为非法
+}
+
+// @desc 响应-修改单项好友设置
+// 幂等：重复设置成同一个值同样返回 OK，服务端此时不落库、也不回写下游索引。
+// 失败时 setting_data 回**当前生效值**（不是请求值），客户端据此回滚界面，不必再拉一次列表。
+// @cmd SC_FRIEND_UPDATE_SETTING_RSP
+message SC_Friend_Update_Setting_Rsp
+{
+    int32             result       = 1; // EnmTextCode
+    FriendSettingData setting_data = 2; // 落库后（失败时为当前）的该项设置
+}
+
+// @desc 推送-好友设置全量最新快照
+// 与四类列表推送同口径：全量、离线丢弃、登录后由客户端主动拉一次 CS_Friend_Setting_List_Req。
+// 用于设置值在玩家自身请求之外发生变化的场景（如 PS 交流受限状态由平台侧变更）。
+// 玩家自己改设置只回 SC_Friend_Update_Setting_Rsp，不额外推本条。
+// @cmd SC_FRIEND_SETTING_CHANGED_NTF
+message SC_Friend_Setting_Changed_Ntf
+{
+    repeated FriendSettingData setting_list = 1; // @len{ msg::MAX_FRIEND_SETTING_NUM }
+}
+
+// ============================ 社交受限上报 ============================
+// 客户端在**登录**与**UI 切换**时向 SDK / PSN 检查一次受限状态，经本协议上报。两项受限收在
+// 同一个请求里，服务端内部仍写进好友设置表（PS_COMMUNICATION_RESTRICTED / SDK_SOCIAL_RESTRICTED），
+// 因此 CS_Friend_Setting_List_Req / Get_Req 照样能读回，两条写入路径看到的是同一份数据。
+//
+// 每次都可以无脑全量上报：值没变时服务端不落库、不推下游，只回当前值。
+// 状态**持久化**：玩家离线期间按最近一次上报的状态生效（例如「对外不展示名片」随名片落库，
+// 别人查他时不需要他在线）。
+//
+// 两项受限各自管什么见 comm_macro.proto 的 EnmFriendSettingType；SDK 社交受限的错误码是
+// ENM_TEXT_SDK_SOCIAL_RESTRICTED(6650，我受限) / ENM_TEXT_SDK_SOCIAL_PEER_RESTRICTED(6651，对方受限)。
+
+// @desc 请求-上报社交受限状态
+// 字段取 msg::EnmSocialRestrictReport：0 = 本次不上报该项（服务端保留现值），1 = 未受限，2 = 受限。
+// 拿不到某一项的端（如 PC 端拿不到 PSN 状态）对该项**必须填 0**，不要填 1：
+// PS 交流受限不带平台门槛，填 1 会把玩家在 PS 端被判定的受限状态冲掉。
+// @cmd CS_FRIEND_REPORT_SOCIAL_RESTRICT_REQ
+message CS_Friend_Report_Social_Restrict_Req
+{
+    int32 ps_communication_restricted = 1; // EnmSocialRestrictReport，PSN 交流受限（FRIEND_SETTING_PS_COMMUNICATION_RESTRICTED）
+    int32 sdk_social_restricted       = 2; // EnmSocialRestrictReport，SDK 社交受限（FRIEND_SETTING_SDK_SOCIAL_RESTRICTED）
+}
+
+// @desc 响应-上报社交受限状态
+// 两个字段恒回服务端**落库后的当前值**（0 = 未受限，1 = 受限），不论本次是否上报了该项、是否成功。
+// 任一字段取值不在 EnmSocialRestrictReport 内时整包拒绝（result = ENM_TEXT_PARAM_NOT_VALID），
+// 两项都不改——不做「合法的那项先生效」的部分成功。
+// PS 交流受限由 0 变 1 时会清空收到 / 发出的全部好友申请（不可逆，见该设置项注释）；
+// SDK 社交受限**不清**申请表。
+// @cmd SC_FRIEND_REPORT_SOCIAL_RESTRICT_RSP
+message SC_Friend_Report_Social_Restrict_Rsp
+{
+    int32 result                      = 1; // EnmTextCode
+    int32 ps_communication_restricted = 2; // 当前值：0 = 未受限，1 = 受限
+    int32 sdk_social_restricted       = 3; // 当前值：0 = 未受限，1 = 受限
+}
+
+// @desc 请求-批量查询我与指定玩家的关系
+// 纯本地内存查询（snssvr 关系索引），不打 dbsvr / socialdatasvr，因此不返回名片、也不受节流约束。
+// 需要名片请另拉列表 / 搜索协议。
+// @cmd CS_FRIEND_RELATION_QUERY_REQ
+message CS_Friend_Relation_Query_Req
+{
+    repeated uint64 uid_list = 1; // 待查询的 roleId 列表 @len{ msg::MAX_FRIEND_RELATION_QUERY_BATCH }
+}
+
+// @desc 响应-批量查询我与指定玩家的关系
+// relation_list 与请求 uid_list **不保证等长**：uid = 0 被跳过，重复 uid 只回一条；
+// 其余目标（含陌生人）一律有一条对应记录，顺序与请求内首次出现的顺序一致。
+// uid_list 为空时 result = OK 且 relation_list 为空（不视为错误）。
+// @cmd SC_FRIEND_RELATION_QUERY_RSP
+message SC_Friend_Relation_Query_Rsp
+{
+    int32                       result        = 1; // EnmTextCode；超过批量上限时为 ENM_TEXT_FRIEND_BATCH_TOO_MANY
+    repeated FriendRelationData relation_list = 2; // @len{ msg::MAX_FRIEND_RELATION_QUERY_BATCH }
+}
+
+// @desc 请求-申请添加好友
+// @cmd CS_FRIEND_APPLY_REQ
+message CS_Friend_Apply_Req
+{
+    uint64 uid = 1; // 目标玩家 roleId
+}
+
+// @desc 响应-申请添加好友
+// 若对方已向我发出过未过期的申请，服务端直接完成互加，此时 result = OK 且 sent_apply_data 为空，
+// 好友关系变化通过 SC_Friend_List_Changed_Ntf 下发。
+// @cmd SC_FRIEND_APPLY_RSP
+message SC_Friend_Apply_Rsp
+{
+    int32           result          = 1; // EnmTextCode
+    uint64          uid             = 2; // 透传目标 roleId
+    FriendApplyData sent_apply_data = 3; // 本次新增的"我发出的申请"，直接互加时为空
+}
+
+// @desc 请求-批量处理收到的好友申请
+// @cmd CS_FRIEND_HANDLE_APPLY_REQ
+message CS_Friend_Handle_Apply_Req
+{
+    repeated uint64 uid_list = 1; // 申请人 roleId 列表 @len{ msg::MAX_FRIEND_HANDLE_APPLY_BATCH }
+    bool            accept   = 2; // true = 同意，false = 拒绝
+}
+
+// @desc 响应-批量处理收到的好友申请
+// 批量语义为"逐条尽力处理"：单条失败（已过期 / 对方好友满 / 对端不可达）不影响其余条目。
+// result 只反映顶层校验（参数非法 / 超量）；逐条结果由 added_friend_list 与后续快照推送体现。
+// @cmd SC_FRIEND_HANDLE_APPLY_RSP
+message SC_Friend_Handle_Apply_Rsp
+{
+    int32               result            = 1; // EnmTextCode（顶层校验结果）
+    repeated uint64     uid_list          = 2; // 实际处理成功的 roleId 列表（失败项不在内）
+    bool                accept            = 3; // 透传本次操作类型
+    repeated FriendData added_friend_list = 4; // accept 时本次新增的好友；reject 时为空
+}
+
+// @desc 请求-删除好友
+// @cmd CS_FRIEND_REMOVE_REQ
+message CS_Friend_Remove_Req
+{
+    uint64 uid = 1; // 目标好友 roleId
+}
+
+// @desc 响应-删除好友
+// @cmd SC_FRIEND_REMOVE_RSP
+message SC_Friend_Remove_Rsp
+{
+    int32  result = 1; // EnmTextCode
+    uint64 uid    = 2; // 透传目标 roleId
+}
+
+// @desc 请求-修改好友备注名
+// 备注名为空表示清除备注。
+// @cmd CS_FRIEND_UPDATE_REMARK_NAME_REQ
+message CS_Friend_Update_Remark_Name_Req
+{
+    uint64 uid         = 1; // 目标好友 roleId
+    bytes  remark_name = 2; // 新备注名 @len{ msg::MAX_FRIEND_REMARK_NAME_LEN }
+}
+
+// @desc 响应-修改好友备注名
+// @cmd SC_FRIEND_UPDATE_REMARK_NAME_RSP
+message SC_Friend_Update_Remark_Name_Rsp
+{
+    int32  result      = 1; // EnmTextCode
+    uint64 uid         = 2; // 透传目标 roleId
+    bytes  remark_name = 3; // 落库后的备注名
+}
+
+// @desc 请求-加入黑名单
+// 拉黑会连带解除好友关系并清空双向申请。
+// @cmd CS_FRIEND_ADD_TO_BLACKLIST_REQ
+message CS_Friend_Add_To_Blacklist_Req
+{
+    uint64 uid = 1; // 目标玩家 roleId
+}
+
+// @desc 响应-加入黑名单
+// @cmd SC_FRIEND_ADD_TO_BLACKLIST_RSP
+message SC_Friend_Add_To_Blacklist_Rsp
+{
+    int32               result         = 1; // EnmTextCode
+    uint64              uid            = 2; // 透传目标 roleId
+    FriendBlacklistData blacklist_data = 3; // 本次新增的黑名单条目
+    bool                was_friend     = 4; // 拉黑前是否为好友
+}
+
+// @desc 请求-移出黑名单
+// @cmd CS_FRIEND_REMOVE_FROM_BLACKLIST_REQ
+message CS_Friend_Remove_From_Blacklist_Req
+{
+    uint64 uid = 1; // 目标玩家 roleId
+}
+
+// @desc 响应-移出黑名单
+// @cmd SC_FRIEND_REMOVE_FROM_BLACKLIST_RSP
+message SC_Friend_Remove_From_Blacklist_Rsp
+{
+    int32  result = 1; // EnmTextCode
+    uint64 uid    = 2; // 透传目标 roleId
+}
+
+// @desc 推送-好友列表完整最新快照
+// @cmd SC_FRIEND_LIST_CHANGED_NTF
+message SC_Friend_List_Changed_Ntf
+{
+    repeated FriendData friend_list = 1; // @len{ msg::MAX_FRIEND_NUM }
+}
+
+// @desc 推送-收到的好友申请列表完整最新快照
+// @cmd SC_FRIEND_RECEIVED_APPLY_LIST_CHANGED_NTF
+message SC_Friend_Received_ApplyList_Changed_Ntf
+{
+    repeated FriendApplyData received_apply_list = 1; // @len{ msg::MAX_FRIEND_APPLY_NUM }
+}
+
+// @desc 推送-发出的好友申请列表完整最新快照
+// @cmd SC_FRIEND_SENT_APPLY_LIST_CHANGED_NTF
+message SC_Friend_Sent_ApplyList_Changed_Ntf
+{
+    repeated FriendApplyData sent_apply_list = 1; // @len{ msg::MAX_FRIEND_APPLY_NUM }
+}
+
+// @desc 推送-黑名单完整最新快照
+// @cmd SC_FRIEND_BLACKLIST_CHANGED_NTF
+message SC_Friend_Blacklist_Changed_Ntf
+{
+    repeated FriendBlacklistData blacklist = 1; // @len{ msg::MAX_FRIEND_BLACKLIST_NUM }
+}
+
+// PS 好友 / 黑名单同步（CS_PS_Friend_*）是**客户端推、服务端收**的一组接口，与上面四类
+// 服务端权威列表方向相反：真值源在 PSN 平台，客户端从主机侧取到 accountId 后上报，
+// 服务端只做转换、匹配与落地，自身不提供增删入口。
+//
+// **每条流只有一条请求**：全量首页、全量续页、后续增删全部复用同一个 cmd，靠 `op`
+// （`msg::EnmPsSyncOp`）区分，客户端不必按阶段切换消息。一条流的完整生命周期：
+//   登录后首页    op = PS_SYNC_OP_RESET   服务端先清空该列表，再落地本页
+//   后续分页      op = PS_SYNC_OP_ADD     只累加
+//   平台侧新增    op = PS_SYNC_OP_ADD     与续页同一路径，无需重传全量
+//   平台侧删除    op = PS_SYNC_OP_REMOVE  按 channel_uid 移除，不存在的条目静默跳过
+//
+// `RESET` 是**清空的唯一时机**：snssvr 的玩家对象跨登出常驻内存，登录事件与客户端的包
+// 之间没有投递顺序保证，服务端侧不存在可靠的「登录时清空」钩子，故把这个边界交给客户端
+// 显式声明。首页漏发 `RESET`（全程只发 `ADD`）不会报错，但服务端按续传处理、存量不清，
+// PSN 侧已删除的条目会残留到下一次 `RESET` 为止。
+//
+// 好友与黑名单是两条独立的流，各自维护自己的轮次；重传其中一条不影响另一条。
+
+// @desc 请求-PS好友列表
+// @cmd CS_PS_FRIEND_LIST_REQ
+message CS_PS_Friend_List_Req
+{
+    // PSN 好友列表的 accountId 列表，本次请求为一个分页。
+    // @len{ msg::MAX_PS_SYNC_UID_BATCH } 单条长度上限 msg::MAX_CHANNEL_UID_LEN，超限整页拒绝
+    repeated bytes channel_uid_list = 1;
+    // 本页的处理方式，msg::EnmPsSyncOp。顺序枚举不是位值，一次只能取一种。
+    // 取 0（PS_SYNC_OP_NONE）或枚举外的值按参数错误处理。
+    uint32 op = 2;
+}
+
+// @desc 响应-PS好友列表
+// @cmd SC_PS_FRIEND_LIST_RSP
+message SC_PS_Friend_List_Rsp
+{
+    int32 result = 1;                    // EnmTextCode
+    // 已匹配到游戏数据的 PSN 好友列表。只回**本页**匹配到的，查无角色的 uid 不占位，
+    // 因此条数 <= 请求条数。@len{ msg::MAX_PS_SYNC_UID_BATCH }
+    repeated FriendData friend_list = 2;
+    // 透传请求的 op。一个 cmd 承载三种操作，客户端据此把回包对上是哪一次上报；
+    // result != ENM_TEXT_OK 时同样透传，便于定位失败的是哪一步。
+    uint32 op = 3;
+}
+
+// @desc 请求-PS黑名单
+// @cmd CS_PS_FRIEND_BLACKLIST_REQ
+message CS_PS_Friend_Blacklist_Req
+{
+    // PSN 黑名单的 accountId 列表，本次请求为一个分页。
+    // @len{ msg::MAX_PS_SYNC_UID_BATCH } 单条长度上限 msg::MAX_CHANNEL_UID_LEN，超限整页拒绝
+    repeated bytes channel_uid_list = 1;
+    // 同 CS_PS_Friend_List_Req.op，msg::EnmPsSyncOp。黑名单与好友各自独立计轮次。
+    uint32 op = 2;
+}
+
+// @desc 响应-PS黑名单
+// @cmd SC_PS_FRIEND_BLACKLIST_RSP
+message SC_PS_Friend_Blacklist_Rsp
+{
+    int32 result = 1;                           // EnmTextCode
+    // 已匹配到游戏数据的 PSN 黑名单，口径同 SC_PS_Friend_List_Rsp.friend_list。
+    // @len{ msg::MAX_PS_SYNC_UID_BATCH }
+    repeated FriendBlacklistData blacklist = 2;
+    uint32 op = 3;                              // 透传请求的 op，同 SC_PS_Friend_List_Rsp.op
+}

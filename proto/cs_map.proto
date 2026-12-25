@@ -1,0 +1,266 @@
+// 大世界相关协议
+syntax = "proto3";
+package msg;
+
+import "comm_data.proto";
+
+// @desc 存档点解锁
+// @cmd CS_SAVEPOINT_UNLOCK
+message CS_SavePoint_Unlock
+{
+    uint64 savepoint_id = 1;    // 解锁的存档点id
+}
+
+// @desc 存档点解锁响应
+// @cmd SC_SAVEPOINT_UNLOCK
+message SC_SavePoint_Unlock
+{
+    int32 result = 1;
+    uint64 savepoint_id = 2;
+}
+
+// @desc 玩家挂机状态上报（状态切换式：进入/退出挂机各上报一次，服务端仅用于埋点游戏时长统计）
+// @cmd CS_IDLE_STATE_REPORT_REQ
+message CS_IdleState_Report_Req
+{
+    bool is_idle = 1; // true=进入挂机，false=退出挂机
+}
+
+// @desc 玩家挂机状态上报响应
+// @cmd SC_IDLE_STATE_REPORT_RSP
+message SC_IdleState_Report_Rsp
+{
+    int32 result = 1;  // 0=成功
+    bool is_idle = 2;  // 服务端确认的当前挂机状态
+}
+
+// @desc 玩家坐标变化同步（UDP协议）
+// @cmd CS_LOCATION_SYNC
+message CS_LocationSync
+{
+    Vector3Int location = 1;
+    uint64 map_id = 2;    // 地图id
+    uint32 using_member_slot = 3; // 当前使用角色slot
+    uint32 move_type = 4;         // 移动方式
+    uint32 move_vehicle_type = 5; // 移动主体
+}
+
+// @desc 与NPC对话
+// @cmd CS_NPC_DIALOGUE
+message CS_NpcDialogue
+{
+    uint64 NPC_id = 1;
+}
+
+// @desc 与交互物操作
+// @cmd CS_ENTITY_OPERATION
+message CS_EntityOperation
+{
+    uint64 entity_id = 1;
+    uint32 target_status = 2;
+}
+
+// @desc 当前存档点上报
+// @cmd CS_SAVEPOINT_SYNC
+message CS_SavePoint_Sync
+{
+    uint64 savepoint_id = 1;    // 当前存档点id
+}
+
+// @desc 存档点上报响应
+// @cmd SC_SAVEPOINT_SYNC
+message SC_SavePoint_Sync
+{
+    int32 result = 1;
+    uint64 savepoint_id = 2;
+}
+
+// @desc 游戏时间变化主动推送
+// @cmd SC_GAMETIME_SLIP_NTF
+message SC_GameTime_Slip_Ntf
+{
+    uint32 slip_to_time = 1;    // 推进到时间（分钟）
+    uint32 cur_weather = 2;     // 当前天气ID
+}
+
+enum EnmGameTimeLockReason
+{
+    ENM_GAME_TIME_LOCK_REASON_TRACKED_INVALID = 0; // 非法
+    ENM_GAME_TIME_LOCK_REASON_TRACKED_TASK = 1; // 任务追踪
+}
+
+// @desc 游戏时间设置请求
+// @cmd CS_GAMETIME_SETUP_REQ
+message CS_GameTime_Setup_Req
+{
+    uint32 slip_to_time = 1; // 推进到时间（分钟）
+    uint32 weather = 2;      // 对应WeatherType,0表示服务器随机
+    oneof reason {
+        EnmGameTimeLockReason lock = 3; // 锁定原因
+        EnmGameTimeLockReason unlock = 4; // 解锁原因
+    }
+}
+
+// @desc 游戏时间设置返回
+// @cmd SC_GAMETIME_SETUP_RES
+message SC_GameTime_Setup_Res
+{
+    int32 result = 1;
+    uint32 slip_to_time = 2; // 推进到时间（分钟）
+    uint32 weather = 3;
+    oneof reason {
+        EnmGameTimeLockReason lock = 4; // 锁定原因
+        EnmGameTimeLockReason unlock = 5; // 解锁原因
+    }
+}
+
+// @desc 游戏时间对齐请求
+// @cmd CS_GAMETIME_ALIGN_REQ
+message CS_GameTime_Align_Req
+{
+}
+
+// @desc 游戏时间对齐响应
+// @cmd SC_GAMETIME_ALIGN_RSP
+message SC_GameTime_Align_Rsp
+{
+    uint32 cur_time = 1; // 当前的时间（分钟）
+    uint32 cur_weather = 2; // 当前天气ID
+}
+
+
+message ExposeBattle
+{
+    uint64 battle_id = 1;   // 入战id
+    uint32 weight = 2;      // 权重
+}
+
+message ExposeNpcGroupData
+{
+    uint64 npc_group_id = 1;
+    repeated ExposeBattle battle_list = 2;  // 对应入战表
+}
+
+// @desc 拉取此地区揭发怪表
+// @cmd CS_EXPOSE_GET_MONSTER_LIST
+message CS_Expose_Get_Monster_List 
+{
+    uint64 subregion = 1;
+}
+
+// @desc 拉取此地区揭发怪表 响应
+// @cmd SC_EXPOSE_GET_MONSTER_LIST
+message SC_Expose_Get_Monster_List 
+{
+    uint32 result = 1;
+    uint64 subregion = 2;
+    repeated ExposeNpcGroupData npcgroup_data = 3;
+}
+
+// @desc 单条行人线揭发数据
+message ExposeLineData
+{
+    uint64 line_id = 1;      // 行人线 id
+    uint32 expose_count = 2; // 当日已揭发次数
+}
+
+// @desc 批量拉取行人线揭发数据
+// @cmd CS_EXPOSE_GET_LINE_DATA
+message CS_Expose_Get_Line_Data
+{
+    repeated uint64 line_ids = 1; // 待查询行人线 id 列表（长度 ≤ MAX_LINE_EXPOSE_LEN）
+}
+
+// @desc 批量拉取行人线揭发数据 响应
+// @cmd SC_EXPOSE_GET_LINE_DATA
+message SC_Expose_Get_Line_Data
+{
+    int32 ret = 1;                     // 错误码，0=成功
+    repeated ExposeLineData lines = 2; // 有玩家数据回真实值、配表存在但无数据回 0、皆无则不返回
+}
+
+// @desc 行人线揭发计数变更增量下发（仅含本次变化的行人线）
+// @cmd SC_EXPOSE_LINE_UPDATE_NTF
+message SC_Expose_Line_Update_Ntf
+{
+    repeated ExposeLineData lines = 1;
+}
+
+// @desc 行人线揭发计数每日全量重置下发（无字段，客户端收到即清空全部本地行人线数据）
+// @cmd SC_EXPOSE_LINE_RESET_NTF
+message SC_Expose_Line_Reset_Ntf
+{
+}
+
+// @desc 单条行人区域揭发数据
+message ExposeRegionData
+{
+    uint64 region_id = 1;    // 区块 id
+    uint32 expose_count = 2; // 当日已揭发次数
+}
+
+// @desc 批量拉取行人区域揭发数据
+// @cmd CS_EXPOSE_GET_REGION_COUNT
+message CS_Expose_Get_Region_Count
+{
+    repeated uint64 region_ids = 1; // 待查询区块 id 列表（长度 ≤ MAX_REGION_EXPOSE_LEN）
+}
+
+// @desc 批量拉取行人区域揭发数据 响应
+// @cmd SC_EXPOSE_GET_REGION_COUNT
+message SC_Expose_Get_Region_Count
+{
+    int32 ret = 1;                       // 错误码，0=成功
+    repeated ExposeRegionData regions = 2; // 有玩家数据回真实值、配表存在但无数据回 0、皆无则不返回
+}
+
+// @desc 行人区域揭发计数变更增量下发（仅含本次变化的区块）
+// @cmd SC_EXPOSE_REGION_COUNT_CHANGE
+message SC_Expose_Region_Count_Change
+{
+    repeated ExposeRegionData regions = 1;
+}
+
+// @desc 行人区域揭发计数每日全量重置下发（无字段，客户端收到即清空全部本地区域数据）
+// @cmd SC_EXPOSE_REGION_COUNT_RESET
+message SC_Expose_Region_Count_Reset
+{
+}
+
+// @desc 解锁传送点
+// @cmd CS_REQ_UNLOCK_TELEPORT
+message CS_Req_Unlock_Teleport
+{
+    uint64 teleport_id = 1; // 传送点id
+}
+
+// @desc 解锁传送点
+// @cmd SC_RES_UNLOCK_TELEPORT
+message SC_Res_Unlock_Teleport
+{
+    uint64 teleport_id = 1; // 传送点id
+    uint32 result = 2; // 结果
+}
+
+// @desc 系统解锁传送点推送
+// @cmd SC_UNLOCK_TELEPORT_NTF
+message SC_Unlock_Teleport_Ntf
+{
+    repeated uint64 teleport_id_list = 1; // 本次新解锁的传送点id
+}
+
+// @desc 检测传送点
+// @cmd CS_REQ_CHECK_TELEPORT
+message CS_Req_Check_Teleport
+{
+    uint64 teleport_id = 1; // 传送点id 如果是0则是本地图传送地点
+    Vector3Int location = 2;// 本地图传送地点 需要后端记录
+}
+
+// @desc 检测传送点回包
+// @cmd SC_RES_CHECK_TELEPORT
+message SC_Res_Check_Teleport
+{
+    uint64 teleport_id = 1; // 传送点id
+    uint32 result = 2; // 结果
+}

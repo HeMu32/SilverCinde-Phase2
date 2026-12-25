@@ -1,0 +1,71 @@
+syntax = "proto3";
+package msg;
+
+import "comm_data.proto";
+
+// ============================================================================
+// CS_House_Interior_Task_Info_Req / SC_House_Interior_Task_Info_Rsp
+// ============================================================================
+
+// @cmd CS_HOUSE_INTERIOR_TASK_INFO_REQ
+message CS_House_Interior_Task_Info_Req
+{
+}
+
+// task_list / chapter_list 均使用 CommonTaskData：task_id 分别对应任务ID / 章节ID
+// @cmd SC_HOUSE_INTERIOR_TASK_INFO_RSP
+message SC_House_Interior_Task_Info_Rsp
+{
+    int32                      result       = 1; // 错误码
+    repeated CommonTaskData    task_list    = 2; // 任务列表 @len{ msg::MAX_HOUSE_INTERIOR_TASK_NUM }
+    repeated CommonTaskData    chapter_list = 3; // 章节列表（progress = 章节内已领取任务奖励的任务数）@len{ msg::MAX_HOUSE_INTERIOR_CHAPTER_NUM }
+}
+
+// ============================================================================
+// CS_House_Interior_Task_Claim_Req / SC_House_Interior_Task_Claim_Rsp
+// 一键领取：task_id 须为可领取任务（已完成未领取），校验通过后领取全部已完成未领取的任务奖励
+// ============================================================================
+
+// @cmd CS_HOUSE_INTERIOR_TASK_CLAIM_REQ
+message CS_House_Interior_Task_Claim_Req
+{
+    uint32 task_id = 1; // 触发领取的任务ID（须已完成未领取，防止无效上行）
+}
+
+// @cmd SC_HOUSE_INTERIOR_TASK_CLAIM_RSP
+message SC_House_Interior_Task_Claim_Rsp
+{
+    int32                      result    = 1; // 错误码
+    repeated CommonTaskData    task_list = 2; // 本次领取的任务数据 @len{ msg::MAX_HOUSE_INTERIOR_TASK_NUM }
+}
+
+// ============================================================================
+// CS_House_Interior_Chapter_Claim_Req / SC_House_Interior_Chapter_Claim_Rsp
+// 领取章节里程碑奖励
+// ============================================================================
+
+// @cmd CS_HOUSE_INTERIOR_CHAPTER_CLAIM_REQ
+message CS_House_Interior_Chapter_Claim_Req
+{
+    uint32 chapter_id        = 1; // 章节ID
+    uint32 finish_task_count = 2; // 要领取的里程碑档位（对应配表 FinishTaskCount）
+}
+
+// @cmd SC_HOUSE_INTERIOR_CHAPTER_CLAIM_RSP
+message SC_House_Interior_Chapter_Claim_Rsp
+{
+    int32           result       = 1; // 错误码
+    CommonTaskData  chapter_data = 2; // 领取后的章节数据（task_id = chapter_id）
+}
+
+// ============================================================================
+// SC_House_Interior_Task_Update_Ntf
+// 进度更新时主动推送变化的任务/章节
+// ============================================================================
+
+// @cmd SC_HOUSE_INTERIOR_TASK_UPDATE_NTF
+message SC_House_Interior_Task_Update_Ntf
+{
+    repeated CommonTaskData changed_task_list    = 1; // 状态变化的任务列表
+    repeated CommonTaskData changed_chapter_list = 2; // 状态变化的章节列表
+}

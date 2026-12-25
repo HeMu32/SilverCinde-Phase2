@@ -1,0 +1,47 @@
+syntax = "proto3";
+package msg;
+
+// @desc 单条黑板条目
+message BlackboardEntry
+{
+    bytes key   = 1; // 配表 Key，MAX_BLACKBOARD_KEY_LEN
+    float value = 2;
+}
+
+// @desc 单个角色的黑板值
+message BlackboardChar
+{
+    uint64 char_uid = 1;
+    repeated BlackboardEntry entries = 2; // MAX_BLACKBOARD_KEYS_PER_GROUP
+}
+
+// @desc 查询黑板组
+// @cmd CS_BLACKBOARD_QUERY_REQ
+message CS_Blackboard_Query_Req
+{
+    uint32 group_id = 1;
+}
+
+// @desc 查询黑板组响应
+// @cmd SC_BLACKBOARD_QUERY_RSP
+message SC_Blackboard_Query_Rsp
+{
+    int32  result   = 1;
+    uint32 group_id = 2;
+    repeated BlackboardChar chars = 3; // MAX_BLACKBOARD_CHARS_PER_GROUP
+}
+
+// @desc 更新黑板 Default 值
+// @cmd CS_BLACKBOARD_UPDATE_REQ
+message CS_Blackboard_Update_Req
+{
+    uint32 group_id = 1;
+    repeated BlackboardChar chars = 2; // MAX_BLACKBOARD_CHARS_PER_GROUP
+}
+
+// @desc 更新黑板响应
+// @cmd SC_BLACKBOARD_UPDATE_RSP
+message SC_Blackboard_Update_Rsp
+{
+    int32 result = 1;
+}

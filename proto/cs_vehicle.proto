@@ -1,0 +1,96 @@
+syntax = "proto3";
+package msg;
+
+import "comm_macro.proto";
+
+// @desc 载具-全量数据请求
+// @cmd  CS_VEHICLE_DATA_REQ
+message CS_Vehicle_Data_Req
+{
+}
+
+// @desc 一辆载具的数据
+// 如果载具不存在，则uid为0
+message OneVehicleData
+{
+    uint64 uid = 1; // 载具唯一id
+    int32 id = 2; // 载具配置id
+    repeated int32 skin_ids = 3; // 载具皮肤id
+}
+
+// @desc 已装备的载具
+message VehicleEquipped
+{
+    uint64 uid = 1; // 载具唯一id
+    int32 id = 2; // 载具配置id
+    int32 skin_id = 3; // 载具皮肤id
+}
+
+message VehicleData
+{
+    repeated OneVehicleData owned = 1; // 已拥有的载具
+    repeated OneVehicleData unowned = 2; // 未拥有的载具
+}
+
+// @desc 载具-全量数据响应
+// @cmd  SC_VEHICLE_DATA_RSP
+message SC_Vehicle_Data_Rsp
+{
+	int32 result = 1; // 错误码
+    VehicleEquipped equipped = 2; // 已装备的载具
+	VehicleData vehicle_data = 3; // 所有载具数据
+}
+
+// @desc 载具-切换载具请求
+// @cmd  CS_VEHICLE_CHANGE_REQ
+message CS_Vehicle_Change_Req
+{
+	uint64 uid = 1; // 载具唯一id
+    int32 skin_id = 2; // 载具皮肤id
+}
+
+// @desc 载具-切换载具响应
+// @cmd  SC_VEHICLE_CHANGE_RSP
+message SC_Vehicle_Change_Rsp
+{
+	int32 result = 1; // 错误码
+    uint64 uid = 2; // 载具唯一id
+    int32 skin_id = 3; // 载具皮肤id
+}
+
+// @desc 载具-新增载具通知
+// @cmd  SC_VEHICLE_ADD_NOTIFY
+message SC_Vehicle_Add_Notify
+{
+    OneVehicleData new_one = 1;
+    EnmItemReason reason = 2; // 新增来源
+}
+
+// @desc 载具-新增载具皮肤通知
+// @cmd  SC_VEHICLE_SKIN_ADD_NOTIFY
+message SC_Vehicle_Skin_Add_Notify
+{
+    uint64 uid = 1; // 载具唯一id
+    int32 new_skin_id = 2; // 载具皮肤id
+    EnmItemReason reason = 3; // 新增来源
+}
+
+// @desc 马额外参数请求（当前只有管家 HorseRidingCostReduce(7) 一项贡献；服务端不参与结算，只把数值同步给前端）
+// @cmd  CS_VEHICLE_HORSE_PARAM_REQ
+message CS_Vehicle_Horse_Param_Req
+{
+}
+
+// @desc 管家模块对马额外参数的贡献（HorseRidingCostReduce(7) 汇总；服务端不参与结算，只下发数值）
+message ButlerHorseParam
+{
+    uint32 riding_cost_reduce_ratio = 1; // 骑马消耗降低万分比，0=无加成
+}
+
+// @desc 马额外参数响应（按贡献模块分子消息，便于后续接入其它模块）
+// @cmd  SC_VEHICLE_HORSE_PARAM_RSP
+message SC_Vehicle_Horse_Param_Rsp
+{
+    int32            result = 1; // 错误码
+    ButlerHorseParam butler = 2; // 管家模块的加成
+}

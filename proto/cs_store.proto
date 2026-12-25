@@ -1,0 +1,77 @@
+syntax = "proto3";
+package msg;
+
+// @desc 商店商品信息
+message StoreGoodsInfo
+{
+    uint32 id = 1;                              // 商品ID
+    uint32 item_id = 2;                         // 对应的道具ID
+    uint32 item_num = 3;                        // 对应的道具数量
+    uint32 currency_type = 4;                   // 货币类型
+    uint32 currency_param = 5;                  // 货币参数（游戏货币为道具ID，法定货币为充值付费ID）
+    bytes original_price = 6;                   // 商品原价 (法币商品读SDK价格)
+    uint64 on_shelf_time = 7;                   // 上架时间，0表示服务器启动即上架
+    uint64 take_down_time = 8;                  // 下架时间，0表示不下架
+    uint32 limit_count_once = 9;                // 当前可购买最大数量（服务端按「单次上限/限购剩余/货币余额」取min，0表示买不了）
+    uint32 limit_type = 10;                     // 限购类型（StoreLimitType_Enum）
+    uint32 limit_param = 11;                    // 限购参数（活动限购时为活动ID）
+    uint32 limit_count = 12;                    // 限购数量，0表示不限购
+    uint32 requirement_type = 13;               // 未满足的购买条件类型（StoreRequirementType_Enum），0表示无
+    repeated bytes requirement_param = 14;      // 当前条件的有序参数
+    bytes discount_price = 15;                  // 配置的折扣展示价格 (法币商品配另一个chargeid, 然后读SDK价格)
+    uint64 discount_start_time = 16;            // 折扣开始时间，0表示无折扣
+    uint64 discount_end_time = 17;              // 折扣结束时间，0表示无折扣
+    bytes fake_origin_price = 18;               // 展示用虚假原价 (法币商品配另一个价格档位ID)
+    uint32 remaining_count = 19;                // 剩余可购买数量，0表示售罄或不限购
+    bool requirement_met = 20;                  // 是否满足购买条件/当前可购买 (为false时，不满足条件为requirement_type和requirement_param)
+    bool system_disable = 21;                   // 该商品被运营关闭, 关闭的商品仍下发、不从列表移除；购买会被服务端拒绝并回 ENM_TEXT_SYSTEM_DISABLED_BY_ADMIN。
+}
+
+// @desc 请求商店商品列表
+// @cmd CS_STORE_GOODS_LIST_REQ
+message CS_Store_Goods_List_Req
+{
+    uint32 charge_type = 1;
+}
+
+// @desc 返回商店商品列表
+// @cmd SC_STORE_GOODS_LIST_RSP
+message SC_Store_Goods_List_Rsp
+{
+    int32 result = 1;                  // 返回结果
+    uint32 charge_type = 2;
+    repeated StoreGoodsInfo goods = 3; // 商品列表
+}
+
+// @desc 商店商品列表变化通知
+// @cmd SC_STORE_GOODS_LIST_NTF
+message SC_Store_Goods_List_Ntf
+{
+    uint32 charge_type = 1;
+    repeated StoreGoodsInfo goods = 2; // 商品列表
+}
+
+// @desc 使用游戏货币购买商店商品请求
+// @cmd CS_STORE_GOODS_BUY_REQ
+message CS_Store_Goods_Buy_Req
+{
+    uint32 charge_type = 1;
+    uint32 id = 2;  // 商品ID
+    uint32 num = 3; // 购买数量
+}
+
+// @desc 使用游戏货币购买商店商品响应
+// @cmd SC_STORE_GOODS_BUY_RSP
+message SC_Store_Goods_Buy_Rsp
+{
+    int32 result = 1; // 返回结果
+    uint32 charge_type = 2;
+    uint32 id = 3;  // 商品ID
+    uint32 num = 4; // 购买数量
+}
+
+// @desc 商店配置热更通知
+// @cmd SC_STORE_CONF_RELOAD_NTF
+message SC_Store_Conf_Reload_Ntf
+{
+}

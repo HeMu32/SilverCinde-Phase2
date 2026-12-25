@@ -1,0 +1,223 @@
+syntax = "proto3";
+package msg;
+
+import "comm_data.proto";
+import "cs_attrib.proto";
+
+// @desc 最新角色养成数据
+message CharacterData {
+    uint64 inst_id = 1;          // 角色唯一id
+    uint32 character_id = 2;     // 角色id
+    uint32 level = 3;            // 等级（1~100）
+    uint32 exp = 4;              // 经验值进度条
+    uint32 break_level = 5;      // 角色突破等阶
+    uint64 motive_uniq_id = 6;   // 专武唯一ID
+    repeated uint32 claimed_break_lvs = 7; // 已领突破奖励的 break_lv 列表（后端由位掩码展开，前端直接遍历判断）
+    uint32 skin_id = 8;          // 当前使用的皮肤ID（0为默认皮肤）
+}
+
+// @desc 拉取已获得角色列表（全量，登录用）
+// @cmd CS_REQ_CHARACTER_LIST
+message CS_Character_List_Req
+{
+}
+
+// @desc 拉取已获得角色列表 响应
+// @cmd SC_RES_CHARACTER_LIST 
+message SC_Character_List_Rsp
+{
+    int32 result = 1;
+    repeated CharacterData list = 2;
+    repeated uint32 unlocked_skin_ids = 3;  // 已解锁的皮肤ID
+}
+
+// @desc 角色升级
+// @cmd CS_REQ_CHARACTER_LEVEL_UP 
+message CS_Character_Level_Up
+{
+    uint64 inst_id = 1;
+	repeated ItemIdCount items = 2; // 放入的道具
+}
+
+// @desc 角色升级 响应
+// @cmd SC_RES_CHARACTER_LEVEL_UP 
+message SC_Character_Level_Up
+{
+    int32 result = 1;
+    CharacterData current_data = 2;             // 该角色最新情况
+    repeated ItemIdCount recycle_items = 3;     //经验溢出返还的道具
+}
+
+// @desc 角色突破请求
+// @cmd CS_CHARACTER_LEVEL_BREAK
+message CS_Character_Level_Break
+{
+    uint64 inst_id = 1;
+}
+
+// @desc 角色突破返回
+// @cmd SC_CHARACTER_LEVEL_BREAK
+message SC_Character_Level_Break
+{
+    int32 result = 1;
+    CharacterData current_data = 2;  // 该角色最新情况
+}
+
+// @desc 角色突破奖励领取请求
+// @cmd CS_CHARACTER_BREAK_REWARD_CLAIM
+message CS_Character_Break_Reward_Claim
+{
+    uint64 inst_id = 1;   // 角色唯一id
+    uint32 break_lv = 2;  // 要领取奖励的突破等阶（对应 P_BreakTemplateTable.BreakLevel）
+}
+
+// @desc 角色突破奖励领取返回
+// @cmd SC_CHARACTER_BREAK_REWARD_CLAIM
+message SC_Character_Break_Reward_Claim
+{
+    int32 result = 1;
+    CharacterData current_data = 2;  // 该角色最新情况（含 claimed_break_lvs）
+}
+
+// @desc 获得新角色 推送
+// @cmd SC_NTF_CHARACTER_NEWCOMER
+message SC_Character_Newcomer_Ntf
+{
+    CharacterData newcomer = 1; // 新角色资料
+    repeated ItemIdCount items = 2; // 发放的道具
+}
+
+// @desc 角色数据更新 推送
+// @cmd SC_NTF_CHARACTER_UPDATE
+message SC_Character_Update_Ntf
+{
+    repeated CharacterData characters = 1; // 角色资料
+}
+
+// @desc 角色恢复请求
+// @cmd CS_CHARACTER_HEAL_REQ
+message CS_Character_Heal_Req
+{
+    int32 reserved = 1;
+}
+
+// @desc 角色恢复响应
+// @cmd SC_CHARACTER_HEAL_RES
+message SC_Character_Heal_Res
+{
+    int32 result = 1;
+}
+
+// -------------------- 角色养成指南 --------------------
+
+// @desc 请求-角色养成指南全量数据
+// @cmd  CS_CHARACTER_GUIDE_BOOK_REQ
+message CS_Character_Guide_Book_Req
+{
+}
+
+// @desc 响应-角色养成指南全量数据
+// @cmd  SC_CHARACTER_GUIDE_BOOK_RSP
+message SC_Character_Guide_Book_Rsp
+{
+    int32 result = 1;
+    int32 character_id = 2;
+    bool material_switch_state = 3;
+}
+
+// @desc 请求-修改当前培养目标角色
+// @cmd  CS_CHANGE_GUIDING_CHARACTER_REQ
+message CS_Change_Guiding_Character_Req
+{
+    int32 character_id = 1;
+}
+
+// @desc 响应-修改当前培养目标角色
+// @cmd  SC_CHANGE_GUIDING_CHARACTER_RSP
+message SC_Change_Guiding_Character_Rsp
+{
+    int32 result = 1;
+    int32 character_id = 2;
+}
+
+// @desc 请求-修改材料计算开关状态
+// @cmd  CS_CHANGE_MATERIAL_SWITCH_REQ
+message CS_Change_Material_Switch_Req
+{
+    bool material_switch_state = 1;
+}
+
+// @desc 响应-修改材料计算开关状态
+// @cmd  SC_CHANGE_MATERIAL_SWITCH_RSP
+message SC_Change_Material_Switch_Rsp
+{
+    int32 result = 1;
+    bool material_switch_state = 2;
+}
+
+// -------------------- 角色养成覆写 --------------------
+
+// @desc 角色覆写数据
+message CharacterOverrideData
+{
+    uint64 inst_id = 1;                         // 正式角色实例 ID；临时角色不可覆写
+    uint32 source = 2;                          // CharacterOverrideSource 枚举值
+    uint32 override_id = 3;                     // P_CharacterOverrideTable.ID
+    repeated PBAttribDataElem attrib_data = 4;  // 覆写后的最终属性值
+}
+
+// @desc 请求-全量角色覆写数据
+// @cmd CS_CHARACTER_OVERRIDE_LIST_REQ
+message CS_Character_Override_List_Req
+{
+}
+
+// @desc 响应-全量角色覆写数据
+// @cmd SC_CHARACTER_OVERRIDE_LIST_RSP
+message SC_Character_Override_List_Rsp
+{
+    int32 result = 1;
+    repeated CharacterOverrideData data_list = 2;
+}
+
+// @desc 通知-新增角色覆写数据
+// @cmd SC_CHARACTER_OVERRIDE_ADD_NTF
+message SC_Character_Override_Add_Ntf
+{
+    repeated CharacterOverrideData data_list = 1;
+}
+
+// @desc 通知-移除角色覆写数据
+// @cmd SC_CHARACTER_OVERRIDE_DEL_NTF
+message SC_Character_Override_Del_Ntf
+{
+    uint32 source = 1;
+    repeated uint64 inst_id_list = 2;
+}
+
+// -------------------- 角色皮肤 --------------------
+
+// @desc 通知-皮肤解锁通知
+// @cmd SC_CHARACTER_SKIN_UNLOCK_NTF
+message SC_Character_Skin_Unlock_Ntf
+{
+    repeated uint32 unlocked_skin_ids = 1;  // 解锁的皮肤列表
+}
+
+// @desc 请求-皮肤变更请求
+// @cmd CS_CHARACTER_CHANGE_SKIN_REQ
+message CS_Character_Change_Skin_Req
+{
+    uint64 inst_id = 1;                     // 角色唯一ID
+    uint32 skin_id = 2;                     // 角色皮肤ID（赋值0时表示使用默认皮肤）
+    uint64 action_id = 3;                   // 本次进入穿戴页面的唯一行为id，埋点使用（不传则为0）
+}
+
+// @desc 响应-皮肤变更响应
+// @cmd SC_CHARACTER_CHANGE_SKIN_RSP
+message SC_Character_Change_Skin_Rsp
+{
+    int32 result = 1;
+    uint64 inst_id = 2;                     // 角色唯一ID
+    uint32 skin_id = 3;                     // 角色皮肤ID
+}
