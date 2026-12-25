@@ -32,8 +32,8 @@
 先克隆本仓库并进入目录，然后调用 Zig 编译（把 `<path-to-zig>` 换成本机 Zig 解压目录；`-j32` 为并行任务数，可按 CPU 调整）：
 
 ```powershell
-git clone https://github.com/HeMu32/roze-phase2.git
-cd .\roze-phase2
+git clone https://github.com/HeMu32/SilverCinde-Phase2.git
+cd .\SilverCinde-Phase2
 & '<path-to-zig>\zig.exe' build -j32
 ```
 
@@ -148,8 +148,8 @@ cd .\roze-phase2
 Clone the repository, enter its root and invoke Zig (replace `<path-to-zig>` with your own Zig installation directory; `-j32` is the parallel job count):
 
 ```powershell
-git clone https://github.com/HeMu32/roze-phase2.git
-cd .\roze-phase2
+git clone https://github.com/HeMu32/SilverCinde-Phase2.git
+cd .\SilverCinde-Phase2
 & '<path-to-zig>\zig.exe' build -j32
 ```
 
