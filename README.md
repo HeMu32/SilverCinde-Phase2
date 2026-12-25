@@ -1,12 +1,28 @@
 # roze-phase2 — 灰姑娘 Boss 第二阶段专用本地调试服务端 / Phase-2-only Cinderella Boss debug server
 
-> 本项目是 [roze](https://git.xeondev.com/roze/roze)（Silver Palace 的开源本地模拟服务端）的**非官方实验性分支**，只为一件事而改：**让游戏客户端直接进入第五幕「炉芯、她心」灰姑娘 Boss 战的第二阶段（战场 `107`），并支撑打完这一阶段。**
+> 本项目是 **roze 的 fork**（[roze 源头仓库](https://git.xeondev.com/roze/roze)）——一个非官方、实验性的修改版。roze 是 Silver Palace 的开源本地模拟服务端；本 fork 只为一件事而改：**让游戏客户端直接进入第五幕「炉芯、她心」灰姑娘 Boss 战的第二阶段（战场 `107`），并支撑打完这一阶段。**
 >
-> This is an **unofficial, experimental fork of [roze](https://git.xeondev.com/roze/roze)** (an open-source local server emulator for Silver Palace) with exactly one purpose: **let the game client enter Phase 2 of the Act V "炉芯、她心" Cinderella boss fight (battlefield `107`) directly, and serve that phase.**
+> **本项目作为 roze 的 fork，按设计必须搭配 bloom 使用。** [bloom 源头仓库](https://git.xeondev.com/roze/bloom) 是让游戏客户端与本地模拟服务端通信所必需的客户端补丁/代理；没有 bloom，仅启动本服务端并不能让客户端连接进来。bloom 不包含在本仓库内，需从上游仓库自行获取并按其说明安装。
+>
+> This project is a **fork of roze** ([upstream roze repository](https://git.xeondev.com/roze/roze)) — an unofficial, experimental modified version. roze is an open-source local server emulator for Silver Palace; this fork has exactly one purpose: **let the game client enter Phase 2 of the Act V "炉芯、她心" Cinderella boss fight (battlefield `107`) directly, and serve that phase.**
+>
+> **As a fork of roze, this project is by design required to be used together with bloom.** The [upstream bloom repository](https://git.xeondev.com/roze/bloom) provides the client-side patch/proxy needed for the game client to communicate with the local server emulator; without bloom, starting this server alone will not let the client connect. bloom is not included in this repository; obtain and install it from upstream following its instructions.
 >
 > 本项目仅用于本地单机调试与学习，不修改官方存档，不包含游戏客户端、启动器、代理 DLL 或任何官方资源的分发；与上游及游戏版权方均无关联。原始 `LICENSE`（AGPL-3.0）与上游 README（`UPSTREAM_README.md`）已保留。
 >
 > For local, single-player debugging and study only. It does not modify official saves and does not ship the game client, launcher, proxy DLL or any official game assets. Not affiliated with upstream or the game's rights holders. The original `LICENSE` (AGPL-3.0) and upstream README (`UPSTREAM_README.md`) are preserved.
+
+---
+
+## 上游源头仓库与配套要求 / Upstream repositories and companion requirement
+
+| 项目 / Project | 源头仓库 / Upstream repository | 在本项目中的角色 / Role here |
+|---|---|---|
+| **roze** | <https://git.xeondev.com/roze/roze> | Silver Palace 的开源本地模拟服务端；本仓库是它的 **fork**（修改版）。 / Open-source local server emulator for Silver Palace; this repository is a **fork** of it. |
+| **bloom** | <https://git.xeondev.com/roze/bloom> | 让游戏客户端与本地模拟服务端通信所需的客户端补丁/代理；**按设计必须搭配使用**，不在本仓库内。 / Client-side patch/proxy required for the game client to talk to the local server; **required by design**, not included here. |
+
+- **中文**：本仓库是 roze 的 fork。roze 负责服务端逻辑，bloom 负责客户端侧；**作为 roze 的 fork，本项目按设计必须搭配 bloom 使用**。只编译、启动本仓库的 `roze.exe` 而不安装 bloom，游戏客户端无法与本地服务端建立通信。请从上面的 bloom 源头仓库获取并按上游说明安装；本仓库不分发 bloom、游戏客户端或任何官方资源。
+- **English**: This repository is a fork of roze. roze provides the server side and bloom provides the client-side patch/proxy; **as a fork of roze, this project is by design required to be used together with bloom**. Building and starting this repository's `roze.exe` alone, without bloom installed on the game client, will not let the client communicate with the local server. Obtain bloom from the upstream repository linked above and follow its instructions; this repository does not distribute bloom, the game client or any official assets.
 
 ---
 
@@ -15,17 +31,15 @@
 ### 1. 项目目的与范围
 
 - **唯一目标**：绕过第一阶段，直接进入并服务灰姑娘 Boss 战的**第二阶段**。
-- 实现方式：服务端把主线任务 `11030` 的初始进度设为步骤 `11030003`（第二阶段入口），并补上该步骤所需的临时队伍、临时角色、战斗数据与传送/清场等回包。
-- **不包含**：第一阶段（战场 `106`）的回放、第三阶段（步骤 `11030011` / 临时队 `1054`）的完整流程、第三阶段 Boss 本体逻辑。这些不在本项目的范围内。
-- 已知限制：第二阶段本身可以正常进入并进行；**第二阶段结束后客户端会停在“网络重连中”**，因为通往第三阶段所需的网络响应尚未实现。这个问题尚未解决。
+- **不包含**：第一阶段（战场 `106`）的回放、第三阶段（步骤 `11030011` / 临时队 `1054`）的完整流程、**转阶段会卡住这是预期之内的问题**。
 - 适用客户端：本地实测于 Silver Palace `1.0.1.21`（Global）Windows 客户端，配合 bloom 代理 DLL 与本地启动工具。其他版本未验证。
-- 本仓库只包含服务端源码和脚本；**不包含**游戏客户端、`SilverPalaceClient-Win64-ShippingBase.dll`、QuickLaunch、Alya，也不包含本机的存档或日志。
+- 本仓库只包含服务端源码和脚本；**不包含**游戏客户端、`SilverPalaceClient-Win64-ShippingBase.dll`、也不包含本机的存档或日志。
 
 ### 2. 环境要求
 
 - Windows 10/11 x64（脚本为 PowerShell 5.1+，使用 `powershell` 运行）。
-- **Zig `0.18.0-dev.2015+515fccac4`**（`build.zig` 会校验主版本 0.18；其他版本会直接编译报错）。Zig 仅用于编译，无需安装其他依赖；`build.zig` 会调用 `build/compile-proto.zig` 从 `proto/` 生成协议代码。
-- 游戏客户端侧需自行准备可用的 bloom 代理与本地启动方式（不在本仓库内）。服务端默认监听 `127.0.0.1:30001`（SDK HTTP）、`127.0.0.1:30002`（DIR HTTP）、`127.0.0.1:30150`（场景 TCP）。
+- 编译器: **Zig `0.18.0-dev.2015+515fccac4`**（`build.zig` 会校验主版本 0.18；其他版本会直接编译报错）。Zig 仅用于编译，无需安装其他依赖；`build.zig` 会调用 `build/compile-proto.zig` 从 `proto/` 生成协议代码。
+- **bloom（必需）**：本仓库是 roze 的 fork，按设计必须搭配 [bloom](https://git.xeondev.com/roze/bloom) 使用——它负责客户端侧的补丁/代理，本仓库只负责服务端。请自行从 bloom 源头仓库获取并按上游说明安装（不在本仓库内）。服务端默认监听 `127.0.0.1:30001`（SDK HTTP）、`127.0.0.1:30002`（DIR HTTP）、`127.0.0.1:30150`（场景 TCP）。
 
 ### 3. 编译
 
@@ -44,7 +58,7 @@ cd .\SilverCinde-Phase2
   ```
 - 版本信息：若目录是 git 仓库，`roze version` 会附带提交数与短哈希；否则显示 `0.1.0`。
 
-### 4. 运行（一行命令）
+### 4. 运行
 
 以下命令均在仓库根目录执行：
 
@@ -121,8 +135,9 @@ cd .\SilverCinde-Phase2
 
 ### 8. 许可证与致谢
 
-- 上游 roze：<https://git.xeondev.com/roze/roze>，作者 xeondev 及贡献者；本副本保留 `LICENSE`（GNU AGPL-3.0）与 `UPSTREAM_README.md`。本仓库是对 roze 的修改版本，按 AGPL-3.0 分发。
-- 感谢 bloom（本地客户端代理）与 QuickLaunch 等社区工作，它们不属于本仓库。
+- **roze 源头仓库**：<https://git.xeondev.com/roze/roze>，作者 xeondev 及贡献者。本仓库是 roze 的 fork（修改版），保留 `LICENSE`（GNU AGPL-3.0）与 `UPSTREAM_README.md`，按 AGPL-3.0 分发。
+- **bloom 源头仓库**：<https://git.xeondev.com/roze/bloom>。bloom 是客户端侧补丁/代理，本 fork 按设计必须搭配它使用；bloom 不属于本仓库，需从上游获取。
+- 感谢 bloom 与 QuickLaunch 等社区工作，它们不属于本仓库。
 
 ---
 
@@ -141,7 +156,7 @@ cd .\SilverCinde-Phase2
 
 - Windows 10/11 x64 with PowerShell 5.1+.
 - **Zig `0.18.0-dev.2015+515fccac4`** (required by `build.zig`; other versions fail at compile time). No other build dependencies; the protocol code is generated from `proto/` by `build/compile-proto.zig`.
-- A locally launched game client configured to talk to the server on loopback (bloom proxy / launcher are not included). Default listen addresses: `127.0.0.1:30001` (SDK HTTP), `127.0.0.1:30002` (DIR HTTP), `127.0.0.1:30150` (scene TCP).
+- **bloom (required)**: this repository is a fork of roze and is by design required to be used together with [bloom](https://git.xeondev.com/roze/bloom), which provides the client-side patch/proxy; this repository provides the server side only. Obtain and install bloom from its upstream repository following its instructions (not included here). Default listen addresses: `127.0.0.1:30001` (SDK HTTP), `127.0.0.1:30002` (DIR HTTP), `127.0.0.1:30150` (scene TCP).
 
 ### 3. Building
 
@@ -237,5 +252,6 @@ Observed locally with bloom + QuickLaunch + Silver Palace `1.0.1.21`:
 
 ### 8. License and credits
 
-- Upstream roze: <https://git.xeondev.com/roze/roze> by xeondev and contributors. This repository keeps the upstream `LICENSE` (GNU AGPL-3.0) and `UPSTREAM_README.md` and is a modified version distributed under AGPL-3.0.
-- Credits to the bloom and QuickLaunch projects for local client launching; they are not part of this repository.
+- **Upstream roze repository**: <https://git.xeondev.com/roze/roze> by xeondev and contributors. This repository is a fork (modified version) of roze, keeps the upstream `LICENSE` (GNU AGPL-3.0) and `UPSTREAM_README.md`, and is distributed under AGPL-3.0.
+- **Upstream bloom repository**: <https://git.xeondev.com/roze/bloom>. bloom is the client-side patch/proxy that this fork is by design required to be used together with; it is not part of this repository and must be obtained from upstream.
+- Credits to bloom and QuickLaunch and the other community projects for local client launching; they are not part of this repository.

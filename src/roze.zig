@@ -1,3 +1,10 @@
+//! roze-phase2 server library — a fork of roze: https://git.xeondev.com/roze/roze
+//! As a fork of roze this project is by design required to be used together with
+//! bloom (client-side patch/proxy): https://git.xeondev.com/roze/bloom
+//! bloom is not part of this repository; obtain it from upstream.
+//! 本项目是 roze 的 fork（https://git.xeondev.com/roze/roze），按设计必须搭配
+//! bloom（https://git.xeondev.com/roze/bloom）使用。
+
 const std = @import("std");
 
 pub const http = @import("http.zig");

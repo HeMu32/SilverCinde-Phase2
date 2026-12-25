@@ -1,5 +1,10 @@
 //! Debug-only instrumentation for the phase2 workaround build.
 //!
+//! roze-phase2 is a fork of roze (https://git.xeondev.com/roze/roze) and, as a
+//! fork of roze, is by design required to be used together with bloom, the
+//! client-side patch/proxy (https://git.xeondev.com/roze/bloom; not included).
+//! 本项目是 roze 的 fork，按设计必须搭配 bloom 使用。
+//!
 //! Adds local wall-clock timestamps (UTC+8, matching the game logs) to every
 //! std.log line and keeps a few lock-free counters so a periodic monitor can
 //! prove that the server is alive while the client appears stuck at 65%.

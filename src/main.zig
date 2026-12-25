@@ -1,3 +1,17 @@
+//! roze-phase2 — Phase-2-only Cinderella Boss debug server for Silver Palace.
+//!
+//! This repository is a fork of roze (the open-source local Silver Palace server
+//! emulator): https://git.xeondev.com/roze/roze
+//! As a fork of roze, it is by design required to be used together with bloom,
+//! the client-side patch/proxy: https://git.xeondev.com/roze/bloom
+//! bloom is not included here; obtain and install it from its upstream repository.
+//!
+//! 本项目是 roze 的 fork（roze 源头仓库：https://git.xeondev.com/roze/roze）。
+//! 作为 roze 的 fork，本项目按设计必须搭配 bloom（客户端补丁/代理，
+//! 源头仓库：https://git.xeondev.com/roze/bloom）使用；仅启动本服务端不够。
+//! 本仓库只负责服务端，不分发 bloom、游戏客户端或任何官方资源。
+//! 唯一目的：让客户端直接进入并服务灰姑娘 Boss 战的第二阶段（战场 107）。
+
 const builtin = @import("builtin");
 const runtime_safety = builtin.optimize.runtimeSafety();
 

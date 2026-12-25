@@ -1,3 +1,8 @@
+// roze-phase2 build script — a fork of roze: https://git.xeondev.com/roze/roze
+// As a fork of roze this project is by design required to be used together with
+// bloom (client-side patch/proxy): https://git.xeondev.com/roze/bloom
+// 本项目是 roze 的 fork，按设计必须搭配 bloom 使用（bloom 不在本仓库内）。
+
 const builtin = @import("builtin");
 const std = @import("std");
 const mem = std.mem;

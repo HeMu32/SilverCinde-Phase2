@@ -1,5 +1,10 @@
 //! In-memory state for the Act V main quest "炉芯、她心" (task 11030).
 //!
+//! roze-phase2 is a fork of roze (https://git.xeondev.com/roze/roze) and, as a
+//! fork of roze, is by design required to be used together with bloom, the
+//! client-side patch/proxy (https://git.xeondev.com/roze/bloom; not included).
+//! 本项目是 roze 的 fork，按设计必须搭配 bloom 使用。
+//!
 //! `commands.zig` registers every public declaration of a command namespace as a
 //! packet handler, so the quest snapshot helpers live in this separate file and
 //! are shared between `commands/task.zig` and `commands/login.zig`.

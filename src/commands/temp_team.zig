@@ -1,3 +1,9 @@
+//! Phase-2-only temporary-team handler for roze-phase2.
+//! roze-phase2 is a fork of roze (https://git.xeondev.com/roze/roze) and, as a
+//! fork of roze, is by design required to be used together with bloom, the
+//! client-side patch/proxy (https://git.xeondev.com/roze/bloom; not included).
+//! 本项目是 roze 的 fork，按设计必须搭配 bloom 使用。
+
 const std = @import("std");
 
 const roze = @import("../roze.zig");

@@ -4,8 +4,16 @@
     Start, stop, restart or inspect the local phase-2 roze server.
 
 .DESCRIPTION
-    Manages only the roze.exe built from this repository
-    (zig-out\bin\roze.exe). The server is started with:
+    roze-phase2 is a fork of roze, the open-source local Silver Palace server
+    emulator: https://git.xeondev.com/roze/roze
+
+    As a fork of roze, this project is by design required to be used together
+    with bloom, the client-side patch/proxy: https://git.xeondev.com/roze/bloom
+    bloom is not included in this repository; obtain and install it from its
+    upstream repository. Starting this server alone is not enough.
+
+    This script manages only the local phase-2 roze server process built from
+    this repository (zig-out\bin\roze.exe). The server is started with:
 
         roze.exe serve --storage-dir=<dir> --sdk-address=... --dir-address=... --scene-address=...
 
