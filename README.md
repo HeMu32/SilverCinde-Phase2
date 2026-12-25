@@ -1,6 +1,6 @@
 # SilverCinde-Phase2 — 灰姑娘 Boss 第二阶段专用本地调试服务端 / Phase-2-only Cinderella Boss debug server
 
-# [我就知道你没被踩够](/assets/img/stepped.png)
+# [我就知道你没被踩够](/assets/img/stepped.jpg)
 
 > 本项目是 AI Slop
 > 
